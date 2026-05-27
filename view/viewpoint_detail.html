@@ -1,0 +1,3423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관점 상세 | DATA 다타</title>
+<link rel="icon" type="image/png" href="/view/img/favicon.png?v=2">
+
+<style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+body {
+  background: #030817;
+  color: #f8fafc;
+  font-family: "Pretendard", sans-serif;
+}
+
+.app {
+  min-height: 100vh;
+  background: #030817;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================================================
+   1. 헤더
+========================================================= */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: none;
+  z-index: 10000;
+
+  width: 100%;
+  height: 72px;
+  padding: 0 56px;
+
+  display: flex;
+  align-items: center;
+
+  background: #070b1a;
+  border-bottom: 1px solid #111827;
+}
+
+.logo {
+  width: 155px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.header-logo-full {
+  height: 52px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-left: 22px;
+  color: #6b7280;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.nav a {
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.18s;
+}
+
+.nav a:hover {
+  color: #00e5ff;
+}
+
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+
+/* 검색창 */
+.main-search-wrap {
+  position: relative;
+  width: 370px;
+  height: 40px;
+  border-radius: 999px;
+  background: #070b1a;
+  border: 1px solid #1f2937;
+  display: flex;
+  align-items: center;
+  padding: 0 14px 0 20px;
+}
+
+.main-search-wrap:focus-within {
+  border-color: #334155;
+}
+
+.search-box {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 15px;
+  padding: 0;
+}
+
+.search-box::placeholder {
+  color: #7c8493;
+}
+
+.search-icon-btn {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: #8b95a7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.search-icon-btn:hover {
+  color: #00e5ff;
+}
+
+
+/* 테마 버튼 */
+.theme-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid #1f2937;
+  background: #070b1a;
+  color: #facc15;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-btn:hover {
+  border-color: #334155;
+}
+
+
+/* 로그인 / 회원가입 버튼 */
+.header-btn {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.header-btn.login {
+  border: 1px solid #00cfe8;
+  background: #00cfe8;
+  color: #020617;
+}
+
+.header-btn.login:hover {
+  filter: brightness(1.08);
+}
+
+.header-btn.join {
+  border: 1px solid #475569;
+  background: transparent;
+  color: #cbd5e1;
+}
+
+.header-btn.join:hover {
+  border-color: #00e5ff;
+  color: #00e5ff;
+}
+
+
+
+/* 로그인 유저 이름 */
+.header-user-name {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+
+  margin-left: 2px;
+  margin-right: 2px;
+}
+
+/* ==============================
+   SEARCH SUGGEST
+============================== */
+
+.search-suggest-box {
+  position: fixed;
+  width: 410px;
+  max-width: 80vw;
+  padding: 10px 0 12px;
+  border: 1px solid #1e293b;
+  border-radius: 18px;
+  background: #050b1c;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  z-index: 20000;
+  overflow: hidden;
+}
+
+.search-suggest-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-suggest-item {
+  width: 100%;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  text-align: left;
+}
+
+.search-suggest-item:hover {
+  background: rgba(56, 189, 248, 0.1);
+  color: #ffffff;
+}
+
+.search-suggest-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.search-suggest-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #94a3b8;
+  color: #020817;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.search-suggest-keyword {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-suggest-arrow {
+  color: #94a3b8;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.search-highlight {
+  color: #00e5ff;
+  font-weight: 900;
+}
+
+/* ==============================
+   PAGE
+============================== */
+
+.detail-page {
+  width: 800px;
+  margin: 0 auto;
+  padding-top: 120px;
+  padding-bottom: 120px;
+  flex: 1;
+}
+
+.back-btn {
+  display: inline-block;
+  margin-bottom: 26px;
+  color: #3b82a0;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.back-btn:hover {
+  color: #00e5ff;
+}
+
+.title-section {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: 134px 1fr 170px;
+  align-items: center;
+}
+
+.main-icon {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid #2dd4bf;
+  background: rgba(45, 212, 191, 0.12);
+  color: #2dd4bf;
+  display: grid;
+  place-items: center;
+  font-size: 56px;
+}
+
+.main-icon img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  display: block;
+}
+
+.main-icon.theme-teal {
+  border-color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.12);
+  color: #2dd4bf;
+}
+
+.main-icon.theme-purple {
+  border-color: #a855f7;
+  background: rgba(168, 85, 247, 0.12);
+  color: #a855f7;
+}
+
+.main-icon.theme-blue {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+}
+
+.main-icon.theme-orange {
+  border-color: #fb923c;
+  background: rgba(251, 146, 60, 0.12);
+  color: #fb923c;
+}
+
+.main-icon.theme-yellow {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.12);
+  color: #facc15;
+}
+
+.title-section h1 {
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.title-section h1 strong {
+  color: #2dd4bf;
+  margin-left: 20px;
+}
+
+#viewPercent.theme-teal {
+  color: #2dd4bf;
+}
+
+#viewPercent.theme-purple {
+  color: #a855f7;
+}
+
+#viewPercent.theme-blue {
+  color: #3b82f6;
+}
+
+#viewPercent.theme-orange {
+  color: #fb923c;
+}
+
+#viewPercent.theme-yellow {
+  color: #facc15;
+}
+
+.title-section p {
+  margin-top: 14px;
+  color: #94a3b8;
+  font-size: 15px;
+}
+
+.date {
+  color: #94a3b8;
+  font-size: 12px;
+  justify-self: end;
+  transform: translate(-6px, 28px);
+}
+
+/* ==============================
+   COMMON PANEL
+============================== */
+
+.panel {
+  background: #111a2d;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 17px;
+  padding: 24px;
+}
+
+.panel h2 {
+  color: #7dd3fc;
+  font-size: 16px;
+  margin-bottom: 22px;
+}
+
+.top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+/* ==============================
+   ANALYSIS
+============================== */
+
+.analysis-box {
+  min-height: 142px;
+  border-radius: 12px;
+  border: 1px solid #2dd4bf;
+  background: rgba(45, 212, 191, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px;
+}
+
+.check-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #2dd4bf;
+  color: #0f172a;
+  font-size: 30px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.analysis-box h3 {
+  color: #2dd4bf;
+  font-size: 23px;
+  margin-bottom: 20px;
+}
+
+.analysis-box p {
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+
+.analysis-box.theme-teal {
+  border-color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.12);
+}
+
+.analysis-box.theme-teal .check-icon {
+  background: #2dd4bf;
+}
+
+.analysis-box.theme-teal h3 {
+  color: #2dd4bf;
+}
+
+.analysis-box.theme-purple {
+  border-color: #a855f7;
+  background: rgba(168, 85, 247, 0.12);
+}
+
+.analysis-box.theme-purple .check-icon {
+  background: #a855f7;
+}
+
+.analysis-box.theme-purple h3 {
+  color: #a855f7;
+}
+
+.analysis-box.theme-blue {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.analysis-box.theme-blue .check-icon {
+  background: #3b82f6;
+}
+
+.analysis-box.theme-blue h3 {
+  color: #3b82f6;
+}
+
+.analysis-box.theme-orange {
+  border-color: #fb923c;
+  background: rgba(251, 146, 60, 0.12);
+}
+
+.analysis-box.theme-orange .check-icon {
+  background: #fb923c;
+}
+
+.analysis-box.theme-orange h3 {
+  color: #fb923c;
+}
+
+.analysis-box.theme-yellow {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.12);
+}
+
+.analysis-box.theme-yellow .check-icon {
+  background: #facc15;
+}
+
+.analysis-box.theme-yellow h3 {
+  color: #facc15;
+}
+
+/* ==============================
+   SENTIMENT
+============================== */
+
+.sentiment-bar {
+  height: 11px;
+  display: flex;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.positive {
+  width: 40%;
+  background: #2dd4bf;
+}
+
+.neutral {
+  width: 40%;
+  background: #64748b;
+}
+
+.negative {
+  width: 20%;
+  background: #fb7185;
+}
+
+.sentiment-labels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  margin-top: 22px;
+}
+
+.tag,
+.article-tag {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.positive-tag {
+  background: rgba(45, 212, 191, 0.16);
+  color: #2dd4bf;
+}
+
+.neutral-tag {
+  background: rgba(100, 116, 139, 0.25);
+  color: #94a3b8;
+}
+
+.negative-tag {
+  background: rgba(251, 113, 133, 0.16);
+  color: #fb7185;
+}
+
+.sentiment-labels strong {
+  display: block;
+  margin-top: 20px;
+  font-size: 34px;
+  font-weight: 500;
+}
+
+.count-link {
+  margin-top: 8px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.count-link:hover {
+  color: #38bdf8;
+}
+
+/* ==============================
+   KEYWORDS
+============================== */
+
+.keyword-panel {
+  margin-top: 20px;
+}
+
+.keywords {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.keywords span,
+.keywords a {
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: rgba(20, 184, 220, 0.18);
+  color: #58e5f5;
+  font-weight: 800;
+}
+
+.keyword-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.keyword-link:hover {
+  transform: translateY(-1px);
+}
+
+/* ==============================
+   ARTICLES
+============================== */
+
+.article-panel {
+  margin-top: 22px;
+}
+
+.article_list {
+  margin-top: 16px;
+}
+
+.article-row {
+  display: grid;
+  grid-template-columns: 52px 100px 1fr 38px 100px;
+  gap: 12px;
+  align-items: center;
+  padding: 17px 0;
+  border-bottom: 1px solid #24314a;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.article-row:hover .article-title {
+  color: #38bdf8;
+}
+
+.press-logo-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.press-logo-img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  display: block;
+}
+
+.press-logo-fallback {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.press {
+  color: #e2e8f0;
+}
+
+.article-title {
+  color: #f8fafc;
+}
+
+.article-date {
+  color: #94a3b8;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+/* ==============================
+   COMPARE
+============================== */
+
+.compare-panel {
+  margin-top: 24px;
+}
+
+.compare-groups {
+  display: block;
+}
+
+.compare-group {
+  margin-bottom: 28px;
+}
+
+.compare-group:last-child {
+  margin-bottom: 0;
+}
+
+.compare-group-title {
+  margin-bottom: 12px;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+}
+
+.compare-grid.compare-count-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compare-grid.compare-count-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.compare-grid.compare-count-4plus {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.compare-card {
+  min-height: 170px;
+  height: auto;
+  border-radius: 12px;
+  background: #202d42;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  padding: 14px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.compare-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: #e2e8f0;
+}
+
+.compare-percent {
+  margin-top: 18px;
+  font-size: 28px;
+  font-weight: 900;
+  color: #2dd4bf;
+}
+
+.compare-core {
+  margin-top: 12px;
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.compare-mini-sentiment {
+  margin-top: 14px;
+}
+
+.compare-mini-bar {
+  width: 100%;
+  height: 6px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #334155;
+}
+
+.compare-mini-positive {
+  background: #2dd4bf;
+}
+
+.compare-mini-neutral {
+  background: #64748b;
+}
+
+.compare-mini-negative {
+  background: #fb7185;
+}
+
+.compare-mini-labels {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.compare-card.theme-teal.active {
+  border-color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.12);
+}
+
+.compare-card.theme-teal .compare-percent,
+.compare-card.theme-teal .compare-title {
+  color: #2dd4bf;
+}
+
+.compare-card.theme-teal .compare-fill {
+  background: #2dd4bf;
+}
+
+.compare-card.theme-purple.active {
+  border-color: #a855f7;
+  background: rgba(168, 85, 247, 0.12);
+}
+
+.compare-card.theme-purple .compare-percent,
+.compare-card.theme-purple .compare-title {
+  color: #a855f7;
+}
+
+.compare-card.theme-purple .compare-fill {
+  background: #a855f7;
+}
+
+.compare-card.theme-blue.active {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.compare-card.theme-blue .compare-percent,
+.compare-card.theme-blue .compare-title {
+  color: #3b82f6;
+}
+
+.compare-card.theme-blue .compare-fill {
+  background: #3b82f6;
+}
+
+.compare-card.theme-orange.active {
+  border-color: #fb923c;
+  background: rgba(251, 146, 60, 0.12);
+}
+
+.compare-card.theme-orange .compare-percent,
+.compare-card.theme-orange .compare-title {
+  color: #fb923c;
+}
+
+.compare-card.theme-orange .compare-fill {
+  background: #fb923c;
+}
+
+.compare-card.theme-yellow.active {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.12);
+}
+
+.compare-card.theme-yellow .compare-percent,
+.compare-card.theme-yellow .compare-title {
+  color: #facc15;
+}
+
+.compare-card.theme-yellow .compare-fill {
+  background: #facc15;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+#footer {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.footer {
+  width: 100%;
+  background: #020617;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.footer-inner {
+  width: 100%;
+  min-height: 88px;
+  padding: 0 70px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.footer-logo-white {
+  width: 34px;
+  height: 34px;
+  background-color: #ffffff;
+  -webkit-mask-image: url("/view/img/favicon.png");
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: url("/view/img/favicon.png");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  flex-shrink: 0;
+}
+
+.footer-link {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.footer-link:hover {
+  color: #00e5ff;
+}
+
+.footer-divider {
+  width: 1px;
+  height: 12px;
+  background: #334155;
+}
+
+.footer-copy {
+  margin: 0;
+  color: #64748b;
+}
+
+.footer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 8, 23, 0.75);
+}
+
+.footer-modal.hidden {
+  display: none !important;
+}
+
+.footer-modal-box {
+  width: 520px;
+  max-width: calc(100% - 32px);
+  max-height: 70vh;
+  overflow-y: auto;
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 18px;
+  padding: 28px;
+}
+
+.footer-modal-content {
+  color: #cbd5e1;
+  line-height: 1.8;
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.footer-modal-content h3 {
+  margin: 0 0 16px;
+  color: #f8fafc;
+}
+
+.footer-modal-btn {
+  width: 100%;
+  margin-top: 24px;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: #00e5ff;
+  color: #020617;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* ==============================
+   LIGHT MODE
+============================== */
+
+body.light-mode {
+  background: #edf2ee;
+  color: #1f2937;
+}
+
+body.light-mode .app {
+  background: #edf2ee;
+}
+
+body.light-mode .header {
+  background: #f1f6f2;
+  border-bottom: 1px solid #d5ddd6;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+body.light-mode .nav {
+  color: #66756d;
+}
+
+body.light-mode .nav a:hover {
+  color: #4cb7d3;
+}
+
+body.light-mode .main-search-wrap {
+  background: #f7faf7;
+  border: 1px solid #d8e1d9;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+body.light-mode .main-search-wrap:focus-within {
+  border-color: rgba(0, 207, 232, 0.45);
+  box-shadow:
+    0 0 0 4px rgba(0, 207, 232, 0.08),
+    inset 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+body.light-mode .search-box {
+  color: #41bfe0;
+}
+
+body.light-mode .search-box::placeholder {
+  color: #8b9a91;
+}
+
+body.light-mode .search-icon-btn {
+  color: #708177;
+}
+
+body.light-mode .search-icon-btn:hover {
+  color: #4cb7d3;
+}
+
+body.light-mode .theme-btn {
+  background: #f7faf7;
+  border: 1px solid #d7dfd8;
+  color: #4b5563;
+}
+
+body.light-mode .theme-btn:hover {
+  border-color: #4cb7d3;
+  background: #ffffff;
+}
+
+body.light-mode .header-btn.join {
+  background: #f7faf7;
+  border: 1px solid #cfd8d0;
+  color: #55635c;
+}
+
+body.light-mode .header-btn.join:hover {
+  border-color: #4cb7d3;
+  color: #4cb7d3;
+  background: #ffffff;
+}
+
+body.light-mode .header-btn.login {
+  background: #00e5ff;
+  border-color: #00e5ff;
+  color: #06262b;
+  box-shadow: 0 4px 14px rgba(0, 207, 232, 0.08);
+}
+
+body.light-mode .header-btn.login:hover {
+  filter: brightness(1.04);
+}
+
+
+body.light-mode .header-user-name {
+  color: #55635c;
+}
+
+body.light-mode .detail-page {
+  color: #0f172a;
+}
+
+body.light-mode .panel,
+body.light-mode .compare-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+body.light-mode .title-section h1,
+body.light-mode .article-title,
+body.light-mode .compare-title,
+body.light-mode .press {
+  color: #0f172a;
+}
+
+body.light-mode .analysis-box p,
+body.light-mode .title-section p,
+body.light-mode .date,
+body.light-mode .article-date,
+body.light-mode .count-link,
+body.light-mode .compare-core {
+  color: #64748b;
+}
+
+body.light-mode .article-row {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+body.light-mode .search-suggest-box {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.15);
+}
+
+body.light-mode .search-suggest-item {
+  color: #334155;
+}
+
+body.light-mode .search-suggest-item:hover {
+  background: #e0f7ff;
+  color: #0284c7;
+}
+
+body.light-mode .search-suggest-icon {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+body.light-mode .search-suggest-arrow {
+  color: #64748b;
+}
+
+body.light-mode .footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+body.light-mode .footer-logo-white {
+  background-color: #020617;
+}
+
+body.light-mode .footer-link {
+  color: #475569;
+}
+
+body.light-mode .footer-link:hover {
+  color: #0284c7;
+}
+
+body.light-mode .footer-copy {
+  color: #64748b;
+}
+
+body.light-mode .footer-modal-box {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+body.light-mode .footer-modal-content {
+  color: #334155;
+}
+
+body.light-mode .footer-modal-content h3 {
+  color: #0f172a;
+}
+
+/* =========================================================
+   viewpoint_detail.html 반응형 CSS 최종본
+   - 데스크톱 / 태블릿 / 모바일 대응
+   - 다른 페이지와 동일한 모바일 상단바 구조
+   - 검색창 길게 중앙 정렬
+   - 메뉴 탭 가운데 정렬
+   - 관점 상세 상단 타이틀 영역 모바일 재배치
+   - 관점 해석 / 감성 분포 카드 정리
+   - 관련 기사 TOP 5 모바일 카드형 배치
+   - 관점 비교 카드 모바일 최적화
+   - Footer 안정화
+========================================================= */
+
+
+/* =========================================================
+   0. 공통 안정화
+========================================================= */
+.detail-page {
+  width: min(800px, 100%);
+}
+
+.panel,
+.analysis-box,
+.article-row,
+.compare-card,
+.press,
+.article-title,
+.compare-title,
+.compare-core {
+  min-width: 0;
+}
+
+.title-section h1,
+.title-section p,
+.analysis-box p,
+.article-title,
+.compare-core {
+  overflow-wrap: break-word;
+}
+
+
+/* 다크모드 검색창 반짝임 */
+.main-search-wrap:focus-within {
+  border-color: rgba(0, 229, 255, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(0, 229, 255, 0.18),
+    0 0 14px rgba(0, 229, 255, 0.32),
+    0 0 28px rgba(0, 229, 255, 0.14);
+}
+
+
+/* =========================================================
+   1. 1300px 이하
+========================================================= */
+@media (max-width: 1300px) {
+  .header {
+    padding: 0 38px;
+  }
+
+  .nav {
+    gap: 24px;
+    margin-left: 18px;
+  }
+
+  .main-search-wrap {
+    width: 320px;
+  }
+
+  .footer-inner {
+    padding: 0 42px;
+  }
+}
+
+
+/* =========================================================
+   2. 1180px 이하
+========================================================= */
+@media (max-width: 1180px) {
+  .header {
+    padding: 0 28px;
+  }
+
+  .logo {
+    width: 144px;
+  }
+
+  .header-logo-full {
+    height: 50px;
+  }
+
+  .nav {
+    gap: 18px;
+    margin-left: 16px;
+    font-size: 14px;
+  }
+
+  .main-search-wrap {
+    width: 260px;
+  }
+
+  .header-btn {
+    padding: 0 16px;
+  }
+
+  .footer-inner {
+    padding: 0 32px;
+  }
+}
+
+
+/* =========================================================
+   3. 980px 이하
+   - 태블릿 상단바 2단형
+   - 본문 폭 안정화
+========================================================= */
+@media (max-width: 980px) {
+  .header {
+    width: 100%;
+    height: 112px;
+    padding: 0 24px;
+
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 64px 48px;
+    align-items: center;
+    column-gap: 16px;
+  }
+
+  .detail-page {
+    width: calc(100% - 48px);
+    padding-top: 160px;
+    padding-bottom: 96px;
+  }
+
+  .logo {
+    grid-column: 1;
+    grid-row: 1;
+
+    width: 145px;
+    height: 48px;
+    overflow: visible;
+  }
+
+  .header-logo-full {
+    width: auto;
+    height: 48px;
+    max-width: none;
+  }
+
+  .header-right {
+    grid-column: 2;
+    grid-row: 1;
+
+    margin-left: 0;
+    justify-self: end;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .main-search-wrap {
+    width: 250px;
+  }
+
+  .header-user-name {
+    display: none !important;
+  }
+
+  .nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    width: 100%;
+    height: 48px;
+    margin-left: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 14px;
+  }
+
+  body.light-mode .nav {
+    border-top: 1px solid rgba(85, 99, 92, 0.1);
+  }
+
+  .top-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 30px;
+  }
+
+  .title-section {
+    grid-template-columns: 120px 1fr;
+    column-gap: 18px;
+    row-gap: 10px;
+  }
+
+  .date {
+    grid-column: 2;
+    justify-self: start;
+    transform: none;
+    margin-top: 2px;
+  }
+
+  .compare-grid.compare-count-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compare-grid.compare-count-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compare-grid.compare-count-4plus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-inner {
+    min-height: 88px;
+    padding: 18px 26px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}
+
+
+/* =========================================================
+   4. 760px 이하
+========================================================= */
+@media (max-width: 760px) {
+  .header {
+    padding: 0 18px;
+    column-gap: 12px;
+  }
+
+  .logo {
+    width: 132px;
+    height: 46px;
+  }
+
+  .header-logo-full {
+    height: 46px;
+  }
+
+  .main-search-wrap {
+    width: 190px;
+    height: 38px;
+  }
+
+  .theme-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .header-btn {
+    height: 38px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  .nav {
+    gap: 22px;
+  }
+
+  .detail-page {
+    width: calc(100% - 36px);
+    padding-top: 150px;
+    padding-bottom: 84px;
+  }
+
+  .back-btn {
+    margin-bottom: 22px;
+  }
+
+  .title-section {
+    margin-top: 24px;
+    grid-template-columns: 102px 1fr;
+    column-gap: 16px;
+    row-gap: 8px;
+  }
+
+  .main-icon {
+    width: 92px;
+    height: 92px;
+  }
+
+  .main-icon img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .title-section h1 {
+    font-size: 29px;
+    line-height: 1.35;
+  }
+
+  .title-section h1 strong {
+    display: block;
+    margin-left: 0;
+    margin-top: 6px;
+    font-size: 30px;
+  }
+
+  .title-section p {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+
+  .date {
+    font-size: 11px;
+  }
+
+  .panel {
+    padding: 22px;
+    border-radius: 16px;
+  }
+
+  .panel h2 {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+
+  .analysis-box {
+    min-height: 0;
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .check-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 26px;
+  }
+
+  .analysis-box h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .analysis-box p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .sentiment-labels strong {
+    font-size: 28px;
+    margin-top: 14px;
+  }
+
+  .count-link {
+    font-size: 13px;
+  }
+
+  .keyword-panel {
+    margin-top: 18px;
+  }
+
+  .keywords {
+    gap: 10px;
+  }
+
+  .keywords span,
+  .keywords a {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .article-panel {
+    margin-top: 20px;
+  }
+
+  .article-row {
+    grid-template-columns: 46px 1fr auto;
+    grid-template-areas:
+      "logo press date"
+      "logo title title"
+      "logo tag tag";
+    gap: 7px 12px;
+    align-items: center;
+    padding: 16px 0;
+  }
+
+  .press-logo-box,
+  .press-logo-fallback,
+  .press-logo-img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .press-logo-box {
+    grid-area: logo;
+  }
+
+  .press {
+    grid-area: press;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .article-title {
+    grid-area: title;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .article-tag {
+    grid-area: tag;
+    width: fit-content;
+  }
+
+  .article-date {
+    grid-area: date;
+    font-size: 11px;
+    justify-self: end;
+  }
+
+  .compare-panel {
+    margin-top: 22px;
+  }
+
+  .compare-group {
+    margin-bottom: 22px;
+  }
+
+  .compare-grid,
+  .compare-grid.compare-count-2,
+  .compare-grid.compare-count-3,
+  .compare-grid.compare-count-4plus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .compare-card {
+    min-height: 160px;
+    padding: 13px;
+  }
+
+  .compare-percent {
+    margin-top: 14px;
+    font-size: 24px;
+  }
+
+  .compare-core {
+    margin-top: 10px;
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  .compare-mini-labels {
+    font-size: 9px;
+  }
+
+  .footer-inner {
+    padding: 18px;
+  }
+}
+
+
+/* =========================================================
+   5. 620px 이하
+   모바일 최종형
+========================================================= */
+@media (max-width: 620px) {
+  /* =========================
+     모바일 상단바
+  ========================= */
+  .header {
+    width: 100%;
+    height: 164px;
+    padding: 0 10px;
+
+    display: grid;
+    grid-template-columns: minmax(110px, 1fr) auto auto auto;
+    grid-template-rows: 60px 56px 48px;
+    align-items: center;
+    column-gap: 6px;
+    row-gap: 0;
+  }
+
+  .detail-page {
+    width: calc(100% - 28px);
+    padding-top: 206px;
+    padding-bottom: 72px;
+  }
+
+  .logo {
+    grid-column: 1;
+    grid-row: 1;
+
+    width: 132px;
+    height: 44px;
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    align-self: center;
+
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  .header-logo-full {
+    width: auto;
+    height: 44px;
+    max-width: none;
+    display: block;
+    object-fit: contain;
+  }
+
+  .header-right {
+    display: contents;
+  }
+
+  .theme-btn {
+    grid-column: 2;
+    grid-row: 1;
+
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    justify-self: end;
+  }
+
+  #loginBtn,
+  #primaryUserBtn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  #joinBtn,
+  #logoutBtn {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .header-btn {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .header-user-name {
+    display: none !important;
+  }
+
+  .main-search-wrap {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    width: calc(100vw - 20px);
+    max-width: none;
+    height: 42px;
+    margin: 0 auto;
+    justify-self: center;
+
+    padding: 0 14px 0 18px;
+  }
+
+  .search-box {
+    font-size: 14px;
+  }
+
+  .search-suggest-box {
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .nav {
+    grid-column: 1 / -1;
+    grid-row: 3;
+
+    width: 100%;
+    height: 48px;
+    margin-left: 0;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+
+    overflow: visible;
+    white-space: nowrap;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 13px;
+  }
+
+  body.light-mode .nav {
+    border-top: 1px solid rgba(85, 99, 92, 0.1);
+  }
+
+  /* =========================
+     상단 제목 영역
+  ========================= */
+  .back-btn {
+    margin-bottom: 18px;
+    font-size: 11px;
+  }
+
+  .title-section {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .main-icon {
+    width: 88px;
+    height: 88px;
+  }
+
+  .main-icon img {
+    width: 45px;
+    height: 45px;
+  }
+
+  .title-section h1 {
+    font-size: 27px;
+    line-height: 1.35;
+  }
+
+  .title-section h1 strong {
+    display: inline-block;
+    margin-left: 8px;
+    margin-top: 0;
+    font-size: 28px;
+  }
+
+  .title-section p {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  .date {
+    grid-column: auto;
+    justify-self: center;
+    transform: none;
+    font-size: 11px;
+    margin-top: -2px;
+  }
+
+  /* =========================
+     상단 카드
+  ========================= */
+  .top-grid {
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .panel {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
+  .panel h2 {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  .analysis-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    gap: 14px;
+    padding: 18px 16px;
+  }
+
+  .check-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 24px;
+  }
+
+  .analysis-box h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+  }
+
+  .analysis-box p {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  /* =========================
+     감성 분포
+  ========================= */
+  .sentiment-bar {
+    height: 10px;
+  }
+
+  .sentiment-labels {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 18px;
+  }
+
+  .tag,
+  .article-tag {
+    font-size: 9px;
+    padding: 5px 8px;
+  }
+
+  .sentiment-labels strong {
+    margin-top: 12px;
+    font-size: 22px;
+  }
+
+  .count-link {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+
+  /* =========================
+     주요 키워드
+  ========================= */
+  .keyword-panel {
+    margin-top: 18px;
+  }
+
+  .keywords {
+    gap: 8px;
+  }
+
+  .keywords span,
+  .keywords a {
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+
+  /* =========================
+     관련 기사 TOP 5
+  ========================= */
+  .article-panel {
+    margin-top: 18px;
+  }
+
+  .article_list {
+    margin-top: 12px;
+  }
+
+  .article-row {
+    grid-template-columns: 42px 1fr auto;
+    grid-template-areas:
+      "logo press date"
+      "logo title title"
+      "logo tag tag";
+    gap: 6px 10px;
+    padding: 15px 0;
+  }
+
+  .press-logo-box,
+  .press-logo-fallback,
+  .press-logo-img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .press-logo-fallback {
+    font-size: 9px;
+  }
+
+  .press {
+    font-size: 11px;
+  }
+
+  .article-title {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .article-date {
+    font-size: 10px;
+  }
+
+  /* =========================
+     관점 비교
+  ========================= */
+  .compare-panel {
+    margin-top: 20px;
+  }
+
+  .compare-group-title {
+    font-size: 12px;
+  }
+
+  .compare-grid,
+  .compare-grid.compare-count-2,
+  .compare-grid.compare-count-3,
+  .compare-grid.compare-count-4plus {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .compare-card {
+    min-height: 0;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .compare-title {
+    font-size: 13px;
+  }
+
+  .compare-percent {
+    margin-top: 12px;
+    font-size: 26px;
+  }
+
+  .compare-core {
+    margin-top: 10px;
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  .compare-mini-sentiment {
+    margin-top: 12px;
+  }
+
+  .compare-mini-labels {
+    margin-top: 7px;
+    font-size: 10px;
+  }
+
+  /* =========================
+     Footer
+  ========================= */
+  .footer-inner {
+    min-height: 88px;
+    padding: 18px 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .footer-divider {
+    display: none;
+  }
+
+  .footer-copy {
+    width: 100%;
+    line-height: 1.5;
+  }
+}
+
+
+/* =========================================================
+   6. 430px 이하
+========================================================= */
+@media (max-width: 430px) {
+  .header {
+    height: 164px;
+    padding: 0 8px;
+    grid-template-columns: minmax(100px, 1fr) auto auto auto;
+    column-gap: 5px;
+  }
+
+  .detail-page {
+    width: calc(100% - 24px);
+    padding-top: 204px;
+  }
+
+  .logo {
+    width: 116px;
+    height: 40px;
+  }
+
+  .header-logo-full {
+    height: 40px;
+  }
+
+  .theme-btn {
+    width: 33px;
+    height: 33px;
+  }
+
+  .header-btn {
+    height: 33px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .main-search-wrap {
+    width: calc(100vw - 16px);
+    height: 40px;
+  }
+
+  .search-box {
+    font-size: 13px;
+  }
+
+  .search-suggest-box {
+    left: 8px !important;
+    right: 8px !important;
+  }
+
+  .nav {
+    gap: 15px;
+    font-size: 12px;
+  }
+
+  .title-section h1 {
+    font-size: 24px;
+  }
+
+  .title-section h1 strong {
+    font-size: 25px;
+    margin-left: 6px;
+  }
+
+  .panel {
+    padding: 18px 14px;
+  }
+
+  .analysis-box {
+    padding: 16px 14px;
+  }
+
+  .analysis-box h3 {
+    font-size: 18px;
+  }
+
+  .sentiment-labels strong {
+    font-size: 20px;
+  }
+
+  .count-link {
+    font-size: 10px;
+  }
+
+  .keywords span,
+  .keywords a {
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+
+  .article-row {
+    grid-template-columns: 40px 1fr auto;
+  }
+
+  .compare-card {
+    padding: 14px;
+  }
+
+  .compare-percent {
+    font-size: 24px;
+  }
+}
+
+
+/* =========================================================
+   7. 390px 이하
+========================================================= */
+@media (max-width: 390px) {
+  .nav {
+    gap: 13px;
+    font-size: 11px;
+  }
+
+  .detail-page {
+    width: calc(100% - 20px);
+  }
+
+  .title-section h1 {
+    font-size: 22px;
+  }
+
+  .title-section h1 strong {
+    font-size: 23px;
+  }
+
+  .sentiment-labels {
+    gap: 4px;
+  }
+
+  .tag,
+  .article-tag {
+    font-size: 8px;
+    padding: 5px 7px;
+  }
+
+  .sentiment-labels strong {
+    font-size: 18px;
+  }
+
+  .press {
+    font-size: 10px;
+  }
+
+  .article-title {
+    font-size: 12px;
+  }
+
+  .compare-title {
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <div id="header"></div>
+
+  <main class="detail-page">
+    <div class="article-page">
+      <div class="article-wrap">
+
+        <a class="back-btn" href="javascript:history.back()">← 이전페이지로</a>
+
+        <section class="title-section">
+          <div class="main-icon">
+            <img id="viewIconImg" src="/view/icons/news.svg" alt="관점 아이콘">
+          </div>
+
+          <div>
+            <h1>
+              <span id="viewTitle">관점 불러오는 중</span>
+              <strong id="viewPercent">0%</strong>
+            </h1>
+            <p>전체 기사 중 비율</p>
+          </div>
+
+          <div class="date">기준일</div>
+        </section>
+
+        <section class="top-grid">
+          <div class="panel">
+            <h2>관점 해석</h2>
+
+            <div class="analysis-box">
+              <div class="check-icon">✓</div>
+              <div>
+                <h3></h3>
+                <p><br></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>감성 분포</h2>
+
+            <div class="sentiment-bar">
+              <div class="positive"></div>
+              <div class="neutral"></div>
+              <div class="negative"></div>
+            </div>
+
+            <div class="sentiment-labels">
+              <div>
+                <span class="tag positive-tag">긍정</span>
+                <strong>0%</strong>
+                <button class="count-link" onclick="goArticleList('positive')">(0건)</button>
+              </div>
+
+              <div>
+                <span class="tag neutral-tag">중립</span>
+                <strong>0%</strong>
+                <button class="count-link" onclick="goArticleList('neutral')">(0건)</button>
+              </div>
+
+              <div>
+                <span class="tag negative-tag">부정</span>
+                <strong>0%</strong>
+                <button class="count-link" onclick="goArticleList('negative')">(0건)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel keyword-panel">
+          <h2>주요 키워드</h2>
+          <div class="keywords"></div>
+        </section>
+
+        <section class="panel article-panel">
+          <h2>관련 기사 TOP 5</h2>
+          <div class="article_list"></div>
+        </section>
+
+        <section class="panel compare-panel">
+          <h2>관점 비교</h2>
+          <div class="compare-groups" id="compareGrid"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+
+// =========================================================
+// 언론사 로고 맵
+// =========================================================
+let pressLogoMap = {};
+
+async function loadPressLogoMap() {
+  try {
+    const response = await fetch("/view/press_logo_map.json");
+
+    if (!response.ok) {
+      throw new Error("press_logo_map.json 불러오기 실패");
+    }
+
+    pressLogoMap = await response.json();
+  } catch (error) {
+    console.error("언론사 로고 맵 로드 실패:", error);
+    pressLogoMap = {};
+  }
+}
+
+// =========================================================
+// 언론사 로고 HTML 생성
+// =========================================================
+function getPressLogoHtml(pressName) {
+  const logoUrl = pressLogoMap[pressName];
+
+  if (!logoUrl) {
+    return `
+      <div class="press-logo-fallback">
+        ${(pressName || "?").slice(0, 1)}
+      </div>
+    `;
+  }
+
+  return `
+    <img
+      class="press-logo-img"
+      src="${logoUrl}"
+      alt="${pressName || "언론사"}"
+      onerror="this.outerHTML='<div class=&quot;press-logo-fallback&quot;>${(pressName || "?").slice(0, 1)}</div>'"
+    >
+  `;
+}
+
+function getLoginInfo() {
+  return {
+    token:
+      sessionStorage.getItem("access_token") ||
+      localStorage.getItem("access_token") ||
+      sessionStorage.getItem("token") ||
+      localStorage.getItem("token"),
+
+    userName:
+      sessionStorage.getItem("user_name") ||
+      localStorage.getItem("user_name") ||
+      sessionStorage.getItem("userName") ||
+      localStorage.getItem("userName"),
+
+    role:
+      sessionStorage.getItem("user_role") ||
+      localStorage.getItem("user_role") ||
+      sessionStorage.getItem("role") ||
+      localStorage.getItem("role")
+  };
+}
+
+function loadHeader() {
+  const headerArea = document.getElementById("header");
+
+  if (!headerArea) return;
+
+  if (headerArea.innerHTML.trim()) {
+    setHeaderLoginState();
+    bindCommonSearch();
+    applyThemeMode();
+    return;
+  }
+
+  fetch("/view/header.html?v=999")
+    .then(function (res) {
+      if (!res.ok) {
+        throw new Error("header.html 경로 오류");
+      }
+
+      return res.text();
+    })
+    .then(function (html) {
+      headerArea.innerHTML = html;
+
+      setHeaderLoginState();
+      bindCommonSearch();
+      applyThemeMode();
+    })
+    .catch(function (err) {
+      console.error("header 로드 실패:", err);
+    });
+}
+
+function loadFooter() {
+  const footerArea = document.getElementById("footer");
+
+  if (!footerArea) return;
+
+  fetch("/view/footer.html?v=999")
+    .then(function (res) {
+      if (!res.ok) throw new Error("footer.html 경로 오류");
+      return res.text();
+    })
+    .then(function (html) {
+      footerArea.innerHTML = html;
+    })
+    .catch(function (err) {
+      console.error("footer 로드 실패:", err);
+    });
+}
+
+window.openFooterTermsModal = function () {
+  const modal = document.getElementById("footerModal");
+  const content = document.getElementById("footerModalContent");
+
+  if (!modal || !content) return;
+
+  content.innerHTML = `
+    <h3>이용약관</h3>
+    <p>DATA 다타는 뉴스 데이터를 기반으로 키워드, 감성, 관점 분석 정보를 제공하는 서비스입니다.</p>
+    <p>이용자는 서비스를 부정한 목적으로 이용할 수 없으며, 제공되는 정보는 참고용으로 활용해야 합니다.</p>
+    <p>서비스에서 제공되는 분석 결과는 참고용 정보이며, 투자·정책·법률 판단의 최종 근거로 사용해서는 안 됩니다.</p>
+  `;
+
+  modal.classList.remove("hidden");
+};
+
+window.openFooterPrivacyModal = function () {
+  const modal = document.getElementById("footerModal");
+  const content = document.getElementById("footerModalContent");
+
+  if (!modal || !content) return;
+
+  content.innerHTML = `
+    <h3>개인정보처리방침</h3>
+    <p>DATA 다타는 회원가입 및 서비스 제공을 위해 이메일, 비밀번호, 이름, 생년월일, 성별 등의 개인정보를 수집할 수 있습니다.</p>
+    <p>수집된 개인정보는 회원 식별, 서비스 제공, 이용 기록 관리, 사용자 맞춤형 서비스 제공 목적 외에는 사용하지 않습니다.</p>
+    <p>개인정보 관련 문의: data260417@gmail.com</p>
+  `;
+
+  modal.classList.remove("hidden");
+};
+
+window.closeFooterModal = function () {
+  const modal = document.getElementById("footerModal");
+
+  if (!modal) return;
+
+  modal.classList.add("hidden");
+};
+
+function setHeaderLoginState() {
+  const loginBtn = document.getElementById("loginBtn");
+  const joinBtn = document.getElementById("joinBtn");
+  const primaryUserBtn = document.getElementById("primaryUserBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  let headerUserName = document.getElementById("headerUserName");
+
+  // header.html이 예전 버전이어도 유저명 영역을 자동 생성
+  if (!headerUserName) {
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+
+    if (themeToggleBtn && themeToggleBtn.parentElement) {
+      headerUserName = document.createElement("span");
+      headerUserName.id = "headerUserName";
+      headerUserName.className = "header-user-name hidden";
+      themeToggleBtn.insertAdjacentElement("afterend", headerUserName);
+    }
+  }
+
+  const loginInfo = getLoginInfo();
+
+  if (!loginInfo.token) {
+    if (loginBtn) loginBtn.classList.remove("hidden");
+    if (joinBtn) joinBtn.classList.remove("hidden");
+    if (primaryUserBtn) primaryUserBtn.classList.add("hidden");
+    if (logoutBtn) logoutBtn.classList.add("hidden");
+
+    if (headerUserName) {
+      headerUserName.textContent = "";
+      headerUserName.classList.add("hidden");
+    }
+
+    return;
+  }
+
+  if (loginBtn) loginBtn.classList.add("hidden");
+  if (joinBtn) joinBtn.classList.add("hidden");
+  if (primaryUserBtn) primaryUserBtn.classList.remove("hidden");
+  if (logoutBtn) logoutBtn.classList.remove("hidden");
+
+  if (headerUserName) {
+    if (loginInfo.userName) {
+      headerUserName.textContent = `${loginInfo.userName}님`;
+      headerUserName.classList.remove("hidden");
+    } else {
+      headerUserName.textContent = "";
+      headerUserName.classList.add("hidden");
+    }
+  }
+
+  const isAdmin =
+    loginInfo.role === "ADMIN" ||
+    loginInfo.role === "SUPERADMIN" ||
+    loginInfo.role === "admin" ||
+    loginInfo.role === "superadmin" ||
+    loginInfo.token === "admin-test-token";
+
+  if (primaryUserBtn) {
+    primaryUserBtn.innerText = isAdmin ? "관리자 페이지" : "마이페이지";
+  }
+}
+
+function applyThemeMode() {
+  const savedTheme = localStorage.getItem("theme_mode");
+  const themeBtn = document.getElementById("themeToggleBtn");
+
+  if (savedTheme === "light") {
+    document.body.classList.add("light-mode");
+
+    if (themeBtn) {
+      themeBtn.innerText = "☀️";
+    }
+  } else {
+    document.body.classList.remove("light-mode");
+
+    if (themeBtn) {
+      themeBtn.innerText = "🌙";
+    }
+  }
+}
+
+function toggleThemeMode() {
+  const isLight = document.body.classList.contains("light-mode");
+  const themeBtn = document.getElementById("themeToggleBtn");
+
+  if (isLight) {
+    document.body.classList.remove("light-mode");
+    localStorage.setItem("theme_mode", "dark");
+
+    if (themeBtn) {
+      themeBtn.innerText = "🌙";
+    }
+  } else {
+    document.body.classList.add("light-mode");
+    localStorage.setItem("theme_mode", "light");
+
+    if (themeBtn) {
+      themeBtn.innerText = "☀️";
+    }
+  }
+}
+
+function bindCommonSearch() {
+  const input = document.getElementById("commonSearchInput");
+  const searchBtn = document.getElementById("commonSearchBtn");
+
+  if (!input) return;
+
+  if (searchBtn) {
+    searchBtn.addEventListener("click", function () {
+      moveSearch(input.value);
+    });
+  }
+
+  input.addEventListener("input", function () {
+    renderSearchSuggestions(input.value);
+  });
+
+  input.addEventListener("focus", function () {
+    renderSearchSuggestions(input.value);
+  });
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      moveSearch(input.value);
+    }
+
+    if (e.key === "Escape") {
+      hideSearchSuggestions();
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    const searchWrap = document.querySelector(".main-search-wrap");
+
+    if (!searchWrap) return;
+
+    if (!searchWrap.contains(e.target)) {
+      hideSearchSuggestions();
+    }
+  });
+
+  window.addEventListener("resize", positionSearchSuggestBox);
+  window.addEventListener("scroll", positionSearchSuggestBox);
+}
+
+function highlightKeyword(text, keyword) {
+  if (!keyword) return text;
+
+  const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`(${escapedKeyword})`, "gi");
+
+  return text.replace(regex, `<span class="search-highlight">$1</span>`);
+}
+
+async function renderSearchSuggestions(keyword) {
+  const list = document.getElementById("searchSuggestList");
+  const suggestBox = document.getElementById("searchSuggestBox");
+
+  if (!list || !suggestBox) return;
+
+  const value = keyword.trim();
+
+  if (!value) {
+    hideSearchSuggestions();
+    return;
+  }
+
+  try {
+    const res = await axios.get(
+      `/api/search/suggest?q=${encodeURIComponent(value)}`
+    );
+
+    const results = res.data || [];
+
+    if (results.length === 0) {
+      hideSearchSuggestions();
+      return;
+    }
+
+    list.innerHTML = results.map(function (item) {
+      return `
+        <button
+          class="search-suggest-item"
+          type="button"
+          data-suggest-keyword="${item}"
+        >
+          <span class="search-suggest-left">
+            <span class="search-suggest-icon">⌕</span>
+            <span class="search-suggest-keyword">${highlightKeyword(item, value)}</span>
+          </span>
+
+          <span class="search-suggest-arrow">↖</span>
+        </button>
+      `;
+    }).join("");
+
+    document.querySelectorAll(".search-suggest-item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectSearchSuggestion(btn.dataset.suggestKeyword);
+      });
+    });
+
+    positionSearchSuggestBox();
+    suggestBox.classList.remove("hidden");
+
+  } catch (error) {
+    console.error("검색 자동완성 실패:", error);
+    hideSearchSuggestions();
+  }
+}
+
+function positionSearchSuggestBox() {
+  const searchWrap = document.querySelector(".main-search-wrap");
+  const suggestBox = document.getElementById("searchSuggestBox");
+
+  if (!searchWrap || !suggestBox) return;
+
+  const rect = searchWrap.getBoundingClientRect();
+
+  suggestBox.style.top = `${rect.bottom + 4}px`;
+  suggestBox.style.left = `${rect.left}px`;
+  suggestBox.style.width = `${rect.width}px`;
+}
+
+function hideSearchSuggestions() {
+  const suggestBox = document.getElementById("searchSuggestBox");
+
+  if (!suggestBox) return;
+
+  suggestBox.classList.add("hidden");
+}
+
+function selectSearchSuggestion(keyword) {
+  const input = document.getElementById("commonSearchInput");
+
+  if (input) {
+    input.value = keyword;
+  }
+
+  hideSearchSuggestions();
+
+  location.href = `/view/keyword_detail.html?keyword=${encodeURIComponent(keyword)}`;
+}
+
+function moveSearch(keyword) {
+  const value = keyword.trim();
+
+  if (!value) return;
+
+  hideSearchSuggestions();
+
+  location.href = `/view/keyword_detail.html?keyword=${encodeURIComponent(value)}`;
+}
+
+document.addEventListener("click", async function (e) {
+  const loginBtn = e.target.closest("#loginBtn");
+  const joinBtn = e.target.closest("#joinBtn");
+  const loginRequiredLink = e.target.closest("[data-login-page]");
+  const primaryUserBtn = e.target.closest("#primaryUserBtn");
+  const logoutBtn = e.target.closest("#logoutBtn");
+  const themeToggleBtn = e.target.closest("#themeToggleBtn");
+
+  if (themeToggleBtn) {
+    e.preventDefault();
+    toggleThemeMode();
+    return;
+  }
+
+  if (loginBtn) {
+    e.preventDefault();
+    location.href = "/view/login.html";
+    return;
+  }
+
+  if (joinBtn) {
+    e.preventDefault();
+    location.href = "/view/terms.html";
+    return;
+  }
+
+  if (primaryUserBtn) {
+    e.preventDefault();
+
+    const loginInfo = getLoginInfo();
+    const isAdmin =
+      loginInfo.role === "ADMIN" ||
+      loginInfo.role === "SUPERADMIN" ||
+      loginInfo.role === "admin" ||
+      loginInfo.role === "superadmin" ||
+      loginInfo.token === "admin-test-token";
+
+    location.href = isAdmin ? "/view/admin_dashboard.html" : "/view/mypage_home.html";
+    return;
+  }
+
+  if (logoutBtn) {
+    e.preventDefault();
+
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("user_name");
+    localStorage.removeItem("user_role");
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("userName");
+
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("user_name");
+    sessionStorage.removeItem("user_role");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("role");
+    sessionStorage.removeItem("userName");
+
+    try {
+      await axios.post("/logout");
+    } catch (e) {
+      console.error("로그아웃 실패:", e);
+    }
+
+    location.href = "/view/main.html";
+    return;
+  }
+
+  if (loginRequiredLink) {
+    e.preventDefault();
+
+    const targetUrl = loginRequiredLink.dataset.loginPage;
+    const loginInfo = getLoginInfo();
+
+    if (!loginInfo.token) {
+      alert("로그인이 필요한 서비스입니다.");
+      location.href = "/view/login.html";
+      return;
+    }
+
+    location.href = targetUrl;
+  }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+  applyThemeMode();
+  loadHeader();
+  loadFooter();
+});
+</script>
+
+<script>
+const viewpointParams = new URLSearchParams(location.search);
+
+let viewTitle =
+  viewpointParams.get("viewpoint") ||
+  localStorage.getItem("viewpoint_title") ||
+  "";
+
+// 메인 핵심 키워드 관점 분석에서 들어왔을 때만 존재
+let viewpointKeyword =
+  viewpointParams.get("keyword") ||
+  localStorage.getItem("viewpoint_keyword") ||
+  "";
+
+if (viewpointKeyword) {
+  localStorage.setItem("viewpoint_keyword", viewpointKeyword);
+} else {
+  localStorage.removeItem("viewpoint_keyword");
+}
+
+let viewEsCategory = "";
+
+function getSentimentText(sentiment) {
+  if (sentiment === "positive") return "긍정";
+  if (sentiment === "neutral") return "중립";
+  if (sentiment === "negative") return "부정";
+  return sentiment || "중립";
+}
+
+function getSentimentTagClass(sentiment) {
+  if (sentiment === "positive") return "positive-tag";
+  if (sentiment === "neutral") return "neutral-tag";
+  if (sentiment === "negative") return "negative-tag";
+  return "neutral-tag";
+}
+
+function formatDate(dateText) {
+  if (!dateText) return "";
+
+  if (dateText.length >= 10) {
+    return dateText.slice(5, 10).replace("-", ".");
+  }
+
+  return dateText;
+}
+
+function getCleanPercent(value) {
+  const numberValue = Number(value);
+
+  if (Number.isNaN(numberValue)) {
+    return 0;
+  }
+
+  return Math.max(0, Math.min(100, numberValue));
+}
+
+function formatDisplayPercent(percent, count) {
+  const percentValue = Number(percent) || 0;
+  const countValue = Number(count) || 0;
+
+  // 실제 기사가 1건 이상 있는데 반올림되어 0%로 내려간 경우
+  if (countValue > 0 && percentValue === 0) {
+    return "<1%";
+  }
+
+  return `${percentValue}%`;
+}
+
+function getCompareGridClass(count) {
+  if (count === 2) return "compare-count-2";
+  if (count === 3) return "compare-count-3";
+  return "compare-count-4plus";
+}
+
+function getViewpointIcon(title) {
+  const iconMap = {
+    // 주체
+    "정부 관점": "/view/icons/gov.svg",
+    "개인 관점": "/view/icons/person.svg",
+    "복합 관점": "/view/icons/complex.svg",
+    "기업 관점": "/view/icons/company.svg",
+    "외부 관점": "/view/icons/global.svg",
+
+    // 감성
+    "기대": "/view/icons/star.svg",
+    "성과 예찬": "/view/icons/trophy.svg",
+    "비판적 태도": "/view/icons/chat.svg",
+    "우려": "/view/icons/warning.svg",
+
+    // 분석
+    "결과 분석": "/view/icons/chart.svg",
+    "전망 분석": "/view/icons/graph.svg",
+    "단순 전달": "/view/icons/news.svg",
+    "대응 분석": "/view/icons/gear.svg",
+    "원인 분석": "/view/icons/search.svg",
+
+    // 요인
+    "시장 자율 강조": "/view/icons/balance.svg",
+    "정부 개입 강조": "/view/icons/building.svg",
+    "정책 요인(국내)": "/view/icons/location.svg",
+    "외부 요인(글로벌)": "/view/icons/global.svg"
+  };
+
+  return iconMap[title] || "/view/icons/news.svg";
+}
+
+function getViewpointMeta(title) {
+  const metaMap = {
+    // overview에서 넘어오는 이름
+    "정부 책임": { icon: "/view/icons/gov.svg", color: "teal" },
+    "기업 책임": { icon: "/view/icons/company.svg", color: "orange" },
+    "개인 책임": { icon: "/view/icons/person.svg", color: "purple" },
+    "외부 책임": { icon: "/view/icons/global.svg", color: "yellow" },
+    "복합 책임": { icon: "/view/icons/complex.svg", color: "blue" },
+
+    "비판": { icon: "/view/icons/chat.svg", color: "blue" },
+    "비판적 태도": { icon: "/view/icons/chat.svg", color: "blue" },
+    "우려": { icon: "/view/icons/warning.svg", color: "orange" },
+    "기대": { icon: "/view/icons/star.svg", color: "teal" },
+    "성과 예찬": { icon: "/view/icons/trophy.svg", color: "purple" },
+
+    "단순 전달": { icon: "/view/icons/news.svg", color: "blue" },
+    "원인 분석": { icon: "/view/icons/search.svg", color: "yellow" },
+    "결과 분석": { icon: "/view/icons/chart.svg", color: "teal" },
+    "대응 방안": { icon: "/view/icons/gear.svg", color: "orange" },
+    "대응 분석": { icon: "/view/icons/gear.svg", color: "orange" },
+    "전망": { icon: "/view/icons/graph.svg", color: "purple" },
+    "전망 분석": { icon: "/view/icons/graph.svg", color: "purple" },
+
+    "정부 개입": { icon: "/view/icons/building.svg", color: "purple" },
+    "정부 개입 강조": { icon: "/view/icons/building.svg", color: "purple" },
+    "시장 자율": { icon: "/view/icons/balance.svg", color: "teal" },
+    "시장 자율 강조": { icon: "/view/icons/balance.svg", color: "teal" },
+
+    "글로벌 환경": { icon: "/view/icons/global.svg", color: "yellow" },
+    "외부 요인(글로벌)": { icon: "/view/icons/global.svg", color: "yellow" },
+    "국내 정책": { icon: "/view/icons/location.svg", color: "blue" },
+    "정책 요인(국내)": { icon: "/view/icons/location.svg", color: "blue" },
+
+    // 기존 상세 페이지 이름
+    "정부 관점": { icon: "/view/icons/gov.svg", color: "teal" },
+    "기업 관점": { icon: "/view/icons/company.svg", color: "orange" },
+    "개인 관점": { icon: "/view/icons/person.svg", color: "purple" },
+    "외부 관점": { icon: "/view/icons/global.svg", color: "yellow" },
+    "복합 관점": { icon: "/view/icons/complex.svg", color: "blue" }
+  };
+
+  return metaMap[title] || {
+    icon: "/view/icons/news.svg",
+    color: "blue"
+  };
+}
+
+function applyViewpointThemeImmediately(title, percent) {
+  const meta = getViewpointMeta(title);
+
+  const mainIcon = document.querySelector(".main-icon");
+  const iconImg = document.getElementById("viewIconImg");
+  const viewTitleEl = document.getElementById("viewTitle");
+  const viewPercentEl = document.getElementById("viewPercent");
+  const analysisBox = document.querySelector(".analysis-box");
+
+  if (iconImg) {
+    iconImg.src = meta.icon;
+    iconImg.alt = `${title || "관점"} 아이콘`;
+  }
+
+  if (mainIcon) {
+    mainIcon.classList.remove(
+      "theme-teal",
+      "theme-purple",
+      "theme-blue",
+      "theme-orange",
+      "theme-yellow"
+    );
+    mainIcon.classList.add(`theme-${meta.color}`);
+  }
+
+  if (viewTitleEl && title) {
+    viewTitleEl.innerText = title;
+  }
+
+  if (viewPercentEl) {
+    viewPercentEl.innerText = percent ? `${percent}%` : "0%";
+
+    viewPercentEl.classList.remove(
+      "theme-teal",
+      "theme-purple",
+      "theme-blue",
+      "theme-orange",
+      "theme-yellow"
+    );
+    viewPercentEl.classList.add(`theme-${meta.color}`);
+  }
+
+  if (analysisBox) {
+    analysisBox.classList.remove(
+      "theme-teal",
+      "theme-purple",
+      "theme-blue",
+      "theme-orange",
+      "theme-yellow"
+    );
+    analysisBox.classList.add(`theme-${meta.color}`);
+  }
+}
+
+async function loadViewpointDetail(selectedTitle) {
+  try {
+    const requestParams = {};
+
+    if (selectedTitle) {
+      requestParams.viewpoint = selectedTitle;
+    }
+
+    // 메인 핵심 키워드 관점 분석에서 들어온 경우에만 keyword 전달
+    if (viewpointKeyword) {
+      requestParams.keyword = viewpointKeyword;
+    }
+
+    const res = await axios.get("/api/viewpoints/detail", {
+      params: requestParams
+    });
+
+    const data = res.data;
+
+    if (!data) {
+      alert("관점 상세 데이터를 불러오지 못했습니다.");
+      return;
+    }
+
+    viewTitle = data.title || selectedTitle;
+
+    localStorage.setItem("viewpoint_title", viewTitle);
+
+    if (data.percent !== undefined && data.percent !== null) {
+      localStorage.setItem("viewpoint_percent", data.percent);
+    }
+
+    renderViewpointDetail(data);
+
+  } catch (error) {
+    console.error("관점 상세 조회 실패:", error);
+    alert("관점 상세 데이터를 불러오는 중 오류가 발생했습니다.");
+  }
+}
+
+function renderViewpointDetail(data) {
+  const mainIcon = document.querySelector(".main-icon");
+  viewEsCategory = data.es_category || "";
+  const viewTitleEl = document.getElementById("viewTitle");
+  const viewPercentEl = document.getElementById("viewPercent");
+  const dateEl = document.querySelector(".date");
+
+  const analysisBox = document.querySelector(".analysis-box");
+  const analysisTitleEl = document.querySelector(".analysis-box h3");
+  const analysisDescEl = document.querySelector(".analysis-box p");
+
+  const fallbackMeta = getViewpointMeta(data.title || viewTitle);
+  const colorKey = data.color_key || fallbackMeta.color || "teal";
+
+  if (mainIcon) {
+    const iconImg = document.getElementById("viewIconImg");
+
+    if (iconImg) {
+      iconImg.src = data.icon_url || fallbackMeta.icon;
+      iconImg.alt = `${data.title || "관점"} 아이콘`;
+    }
+
+    mainIcon.classList.remove(
+      "theme-teal",
+      "theme-purple",
+      "theme-blue",
+      "theme-orange",
+      "theme-yellow"
+    );
+
+    mainIcon.classList.add(`theme-${colorKey}`);
+  }
+
+  if (viewTitleEl) {
+    viewTitleEl.innerText = data.title || "";
+  }
+
+  if (viewPercentEl) {
+    viewPercentEl.innerText = formatDisplayPercent(
+      data.percent,
+      data.count || data.article_count || 0
+    );
+
+    viewPercentEl.classList.remove(
+      "theme-teal",
+      "theme-purple",
+      "theme-blue",
+      "theme-orange",
+      "theme-yellow"
+    );
+
+    viewPercentEl.classList.add(`theme-${colorKey}`);
+  }
+
+  if (dateEl) {
+    dateEl.innerText = data.date || "기준일";
+  }
+
+  if (analysisTitleEl) {
+    analysisTitleEl.innerText = data.title || "";
+  }
+
+  if (analysisDescEl) {
+    analysisDescEl.innerText = data.analysis_desc || "";
+  }
+
+  if (analysisBox) {
+    analysisBox.classList.remove(
+      "theme-teal",
+      "theme-purple",
+      "theme-blue",
+      "theme-orange",
+      "theme-yellow"
+    );
+
+    analysisBox.classList.add(`theme-${colorKey}`);
+  }
+
+  renderSentiment(data.sentiment);
+  renderKeywords(data.keywords);
+  renderArticles(data.articles);
+  renderCompareCards(data.compare_groups || data.compare);
+}
+
+function renderSentiment(sentiment) {
+  if (!sentiment) return;
+
+  const positive = sentiment.positive || { percent: 0, count: 0 };
+  const neutral = sentiment.neutral || { percent: 0, count: 0 };
+  const negative = sentiment.negative || { percent: 0, count: 0 };
+
+  const positiveBar = document.querySelector(".sentiment-bar .positive");
+  const neutralBar = document.querySelector(".sentiment-bar .neutral");
+  const negativeBar = document.querySelector(".sentiment-bar .negative");
+
+  if (positiveBar) positiveBar.style.width = `${getCleanPercent(positive.percent)}%`;
+  if (neutralBar) neutralBar.style.width = `${getCleanPercent(neutral.percent)}%`;
+  if (negativeBar) negativeBar.style.width = `${getCleanPercent(negative.percent)}%`;
+
+  const sentimentItems = document.querySelectorAll(".sentiment-labels > div");
+
+  const sentimentData = [
+    { key: "positive", data: positive },
+    { key: "neutral", data: neutral },
+    { key: "negative", data: negative }
+  ];
+
+  sentimentItems.forEach(function (item, index) {
+    const current = sentimentData[index];
+
+    if (!current) return;
+
+    const strong = item.querySelector("strong");
+    const button = item.querySelector(".count-link");
+
+    if (strong) {
+      strong.innerText = `${current.data.percent || 0}%`;
+    }
+
+    if (button) {
+      button.innerText = `(${current.data.count || 0}건)`;
+      button.onclick = function () {
+        goArticleList(current.key);
+      };
+    }
+  });
+}
+
+function renderKeywords(keywords) {
+  const keywordBox = document.querySelector(".keywords");
+
+  if (!keywordBox) return;
+
+  if (!keywords || keywords.length === 0) {
+    keywordBox.innerHTML = `<span>키워드 없음</span>`;
+    return;
+  }
+
+  keywordBox.innerHTML = keywords.map(function (keyword) {
+    return `
+      <a
+        class="keyword-link"
+        href="/view/keyword_detail.html?keyword=${encodeURIComponent(keyword)}"
+      >
+        ${keyword}
+      </a>
+    `;
+  }).join("");
+}
+
+function renderArticles(articles) {
+  const articleList = document.querySelector(".article_list");
+
+  if (!articleList) return;
+
+  if (!articles || articles.length === 0) {
+    articleList.innerHTML = `
+      <div class="article-row">
+        <div></div>
+        <div class="press">-</div>
+        <div class="article-title">관련 기사가 없습니다.</div>
+        <span class="article-tag neutral-tag">-</span>
+        <div class="article-date">-</div>
+      </div>
+    `;
+    return;
+  }
+
+  articleList.innerHTML = articles.slice(0, 5).map(function (article) {
+    return `
+      <div class="article-row" onclick="goArticleDetail('${article.article_id || ""}')">
+        <div class="press-logo-box">
+          ${getPressLogoHtml(article.press)}
+        </div>
+
+        <div class="press">
+          ${article.press || "-"}
+        </div>
+
+        <div class="article-title">
+          ${article.title || "제목 없음"}
+        </div>
+
+        <span class="article-tag ${getSentimentTagClass(article.sentiment)}">
+          ${getSentimentText(article.sentiment)}
+        </span>
+
+        <div class="article-date">
+          ${formatDate(article.published_at || article.date)}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderCompareCards(compareGroups) {
+  const compareGrid = document.getElementById("compareGrid");
+
+  if (!compareGrid) return;
+
+  if (!compareGroups || compareGroups.length === 0) {
+    compareGrid.innerHTML = "";
+    return;
+  }
+
+  if (!compareGroups[0].items) {
+    compareGroups = [
+      {
+        group: "관점 비교",
+        items: compareGroups
+      }
+    ];
+  }
+
+  compareGrid.innerHTML = compareGroups.map(function (group) {
+    const items = group.items || [];
+    const gridClass = getCompareGridClass(items.length);
+
+    const itemsHtml = items.map(function (item) {
+      const isActive = item.title === viewTitle;
+      const positive = item.sentiment?.positive?.percent || item.positive || 0;
+      const neutral = item.sentiment?.neutral?.percent || item.neutral || 0;
+      const negative = item.sentiment?.negative?.percent || item.negative || 0;
+
+      return `
+        <button
+          class="compare-card theme-${item.color_key || "teal"} ${isActive ? "active" : ""}"
+          type="button"
+          data-title="${item.title}"
+        >
+          <div class="compare-title">${item.title}</div>
+
+          <div class="compare-percent">
+            ${formatDisplayPercent(
+              item.percent,
+              item.count || item.article_count || 0
+            )}
+          </div>
+
+          <div class="compare-core">
+            ${item.core || item.analysis_title || item.analysis_desc || "해당 관점의 기사 흐름을 확인합니다."}
+          </div>
+
+          <div class="compare-bar">
+            <div class="compare-fill" style="width:${getCleanPercent(item.percent || 0)}%"></div>
+          </div>
+
+          <div class="compare-mini-sentiment">
+            <div class="compare-mini-bar">
+              <div class="compare-mini-positive" style="width:${getCleanPercent(positive)}%"></div>
+              <div class="compare-mini-neutral" style="width:${getCleanPercent(neutral)}%"></div>
+              <div class="compare-mini-negative" style="width:${getCleanPercent(negative)}%"></div>
+            </div>
+
+            <div class="compare-mini-labels">
+              <span>긍 ${positive}%</span>
+              <span>중 ${neutral}%</span>
+              <span>부 ${negative}%</span>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    return `
+      <div class="compare-group">
+        <div class="compare-group-title">${group.group || "관점 비교"}</div>
+        <div class="compare-grid ${gridClass}">
+          ${itemsHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  document.querySelectorAll(".compare-card").forEach(function (card) {
+    card.addEventListener("click", function () {
+      const selectedTitle = card.dataset.title;
+
+      if (!selectedTitle || selectedTitle === viewTitle) return;
+
+      localStorage.setItem("viewpoint_title", selectedTitle);
+
+      let nextUrl =
+        `/view/viewpoint_detail.html?viewpoint=${encodeURIComponent(selectedTitle)}`;
+
+      if (viewpointKeyword) {
+        nextUrl += `&keyword=${encodeURIComponent(viewpointKeyword)}`;
+      }
+
+      history.pushState(null, "", nextUrl);
+
+      loadViewpointDetail(selectedTitle);
+    });
+  });
+}
+
+function goArticleList(sentiment) {
+  const currentParams = new URLSearchParams(window.location.search);
+  const currentKeyword =
+    currentParams.get("keyword") ||
+    viewpointKeyword ||
+    "";
+
+  const urlParams = new URLSearchParams();
+
+  urlParams.set("viewpoint", viewEsCategory || viewTitle);
+  urlParams.set("sentiment", sentiment);
+
+  if (currentKeyword) {
+    urlParams.set("keyword", currentKeyword);
+  }
+
+  urlParams.set("v", Date.now());
+
+  location.href = `/view/article_list.html?${urlParams.toString()}`;
+}
+
+function goArticleDetail(articleId) {
+  if (!articleId) return;
+
+  localStorage.setItem("selected_article_id", articleId);
+  location.href = `/view/article_detail.html?article_id=${encodeURIComponent(articleId)}`;
+}
+
+document.addEventListener("DOMContentLoaded", async function () {
+  const savedPercent =
+    viewpointParams.get("percent") ||
+    localStorage.getItem("viewpoint_percent") ||
+    "";
+
+  applyViewpointThemeImmediately(viewTitle, savedPercent);
+
+  await loadPressLogoMap();
+  loadViewpointDetail(viewTitle);
+});
+</script>
+</body>
+</html>

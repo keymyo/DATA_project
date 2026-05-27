@@ -1,0 +1,4918 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모델 보정 어드민</title>
+<link rel="icon" type="image/png" href="/view/img/favicon.png?v=2">
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0d1729;
+  --bg2:       #020817;
+  --bg3:       #111c31;
+
+  --border:    rgba(148, 163, 184, 0.18);
+  --border2:   rgba(148, 163, 184, 0.3);
+
+  --text:      #f8fafc;
+  --text2:     #cbd5e1;
+  --text3:     #64748b;
+
+  --green:     #38ff93;
+  --green-bg:  rgba(34, 197, 94, 0.12);
+
+  --red:       #ff6b6b;
+  --red-bg:    rgba(239, 68, 68, 0.12);
+
+  --gray:      #94a3b8;
+  --gray-bg:   rgba(148, 163, 184, 0.12);
+
+  --amber:     #facc15;
+  --amber-bg:  rgba(234, 179, 8, 0.16);
+
+  --blue:      #38bdf8;
+  --blue-bg:   rgba(56, 189, 248, 0.14);
+
+  --accent:    #38bdf8;
+
+  --radius:    10px;
+  --radius-lg: 18px;
+}
+
+body {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #020817;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+  position: relative;
+}
+
+/* 헤더 */
+.header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--text);
+}
+
+.header-sub {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* 탭 */
+.tabs {
+  display: flex;
+  gap: 0;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+
+.tab {
+  padding: 7px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color .15s;
+}
+
+.tab:hover {
+  color: var(--text2);
+}
+
+.tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  font-weight: 500;
+}
+
+/* 패널 */
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+}
+
+/* 메트릭 카드 */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.metric-card {
+  background:
+    radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 36%),
+    #0b1426;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.metric-label {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.metric-sub {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* 섹션 타이틀 */
+.section-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 10px;
+}
+
+/* 2열 그리드 */
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 바 */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.bar-label {
+  width: 68px;
+  color: var(--text2);
+  text-align: right;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.bar-track {
+  flex: 1;
+  height: 12px;
+  background: var(--bg3);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill-wrap {
+  display: flex;
+  height: 100%;
+}
+
+.bar-val {
+  width: 46px;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* 범례 */
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 4px;
+}
+
+/* 테이블 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  color: var(--text3);
+  font-weight: 500;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-size: 12px;
+}
+
+td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background: var(--bg3);
+}
+
+/* 배지 */
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.badge-pos {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.badge-neg {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.badge-neu {
+  background: var(--gray-bg);
+  color: var(--gray);
+}
+
+.badge-blue {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.badge-amber {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+/* 색상 유틸 */
+.c-green {
+  color: var(--green);
+}
+
+.c-amber {
+  color: var(--amber);
+}
+
+.c-red {
+  color: var(--red);
+}
+
+.c-blue {
+  color: var(--blue);
+}
+
+/* 카드 */
+.card {
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background:
+    linear-gradient(180deg, rgba(17, 28, 49, 0.96), rgba(13, 23, 41, 0.96));
+  transition: border-color .15s, transform .15s;
+}
+
+.card:hover {
+  border-color: var(--border2);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.card-meta {
+  font-size: 12px;
+  color: var(--text3);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.card.corrected {
+  border-left: 3px solid var(--green);
+}
+
+/* score 바 */
+.score-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-bar-outer {
+  flex: 1;
+  height: 5px;
+  background: var(--bg3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.score-bar-inner {
+  height: 100%;
+  border-radius: 3px;
+}
+
+/* 필터 바 */
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.filter-label {
+  color: var(--text2);
+}
+
+select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg3);
+  color: var(--text);
+  font-size: 13px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+input[type="range"] {
+  font-size: 13px;
+  accent-color: var(--accent);
+}
+
+input[type="text"] {
+  padding: 5px 10px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg3);
+  color: var(--text);
+  width: 180px;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.filter-val {
+  font-weight: 500;
+  min-width: 34px;
+}
+
+/* 업로드 */
+.upload-zone {
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+  border-radius: 18px;
+  padding: 2.5rem;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 1rem;
+  transition: background .15s, border-color .15s;
+  background:
+    radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 36%),
+    #0b1426;
+}
+
+.upload-zone:hover,
+.upload-zone.dragover {
+  background: #1e2230;
+  border-color: var(--accent);
+}
+
+.upload-main {
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.upload-sub {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 4px;
+}
+
+.file-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* 옵션 행 */
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 1rem;
+}
+
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+}
+
+/* 버튼 */
+.btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: pointer;
+  transition: background .1s, color .1s, border-color .1s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: #20242e;
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.btn:active {
+  transform: scale(.98);
+}
+
+.btn:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  color: #06101f;
+  border-color: transparent;
+  font-weight: 800;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #7dd3fc, #3b82f6);
+  border-color: transparent;
+  color: #06101f;
+}
+
+.btn-danger {
+  color: var(--red);
+  border-color: #4a1515;
+}
+
+.btn-danger:hover {
+  background: var(--red-bg);
+}
+
+.btn-danger:disabled {
+  opacity: 1;
+  color: #4a1f1f;
+  border-color: #2a1010;
+  cursor: default;
+  background: var(--bg3);
+}
+
+.btn-sm {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+/* 정정 버튼 그룹 */
+.correct-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* 페이지네이션 */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1rem;
+  font-size: 13px;
+  justify-content: center;
+}
+
+.page-info {
+  color: var(--text2);
+}
+
+/* Confusion Matrix */
+.cm-grid {
+  display: grid;
+  grid-template-columns: 72px repeat(3, 1fr);
+  gap: 3px;
+  font-size: 12px;
+}
+
+.cm-header {
+  color: var(--text2);
+  font-weight: 500;
+  padding: 4px 2px;
+}
+
+.cm-cell {
+  padding: 10px 4px;
+  text-align: center;
+  border-radius: 4px;
+  font-size: 15px;
+}
+
+/* 상태 메시지 */
+.state-msg {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text3);
+  font-size: 13px;
+}
+
+.error-msg {
+  color: var(--red);
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.count-label {
+  font-size: 12px;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+
+.empty-msg {
+  font-size: 13px;
+  color: var(--text3);
+  padding: 1rem 0;
+}
+
+.mis-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+/* 진행률 바 */
+.progress-wrap {
+  background: var(--bg3);
+  border-radius: 6px;
+  height: 8px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 6px;
+  transition: width .4s ease;
+}
+
+/* 토스트 */
+#toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: #20242e;
+  color: var(--text);
+  border: 1px solid var(--border2);
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+  z-index: 999;
+  box-shadow: 0 4px 20px rgba(0,0,0,.5);
+}
+
+#toast.show {
+  opacity: 1;
+}
+
+/* 모달 오버레이 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  width: 560px;
+  max-width: 95vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 16px 48px rgba(0,0,0,.6);
+}
+
+.modal-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+.modal-body {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.7;
+  margin-bottom: 1rem;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.modal-content-text {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+  color: var(--text2);
+}
+
+.modal-label {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg3);
+  color: var(--text);
+  resize: vertical;
+  min-height: 60px;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.admin-model-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #020817;
+}
+
+/* ==============================
+   Sidebar — 관리자 페이지 공통 최종본
+============================== */
+
+.sidebar,
+.sidebar * {
+  font-family: "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 270px;
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 34%),
+    linear-gradient(180deg, #0b1020 0%, #020817 100%);
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
+  padding-top: 28px;
+  z-index: 100;
+  box-shadow: 18px 0 45px rgba(0, 0, 0, 0.22);
+  line-height: normal;
+}
+
+.logo-wrap {
+  margin: 0 24px 31px;
+  padding: 0;
+  height: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.logo-wrap:hover {
+  transform: none;
+  border: none;
+  box-shadow: none;
+}
+
+.admin-side-logo {
+  display: block;
+  width: 170px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.logo-small,
+.logo-main {
+  display: none;
+}
+
+.side-title-wrap {
+  padding: 0 24px 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.side-title {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.side-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.side-menu li {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  padding-left: 28px;
+  color: #94a3b8;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.side-menu li:hover {
+  background: rgba(56, 189, 248, 0.08);
+  color: #e0f2fe;
+}
+
+.side-menu li.active {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.18),
+    rgba(139, 92, 246, 0.12)
+  );
+  color: #7dd3fc;
+  border-left-color: #38bdf8;
+  font-weight: 800;
+}
+
+.model-main {
+  width: calc(100% - 270px);
+  margin-left: 270px;
+  min-height: 100vh;
+  background: #020817;
+}
+
+.model-header {
+  height: 74px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 0 30px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 8, 23, 0.86);
+  backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.top-action-btn {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.top-action-btn:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+  background: transparent;
+}
+
+.logout-btn:hover {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* =========================================================
+   반응형 CSS 최종
+========================================================= */
+
+
+/* =========================================================
+   반응형 CSS 최종 정리본
+========================================================= */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+
+* {
+  min-width: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+/* 1100px 이하: 사이드바 상단 전환 */
+@media (max-width: 1100px) {
+  .admin-model-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 18px 22px 16px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .logo-wrap {
+    width: 100%;
+    margin: 0 !important;
+    justify-content: center !important;
+  }
+
+  .admin-side-logo {
+    width: 148px !important;
+    max-width: 148px !important;
+  }
+
+  .side-title-wrap {
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border-bottom: 0 !important;
+  }
+
+  .side-title {
+    text-align: center;
+    font-size: 13px !important;
+  }
+
+  .side-menu {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-top: 14px;
+  }
+
+  .side-menu li {
+    height: 44px !important;
+    padding: 0 10px !important;
+    justify-content: center !important;
+    border-left: 0 !important;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    text-align: center;
+  }
+
+  .model-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .model-header {
+    position: relative !important;
+    height: auto !important;
+    min-height: 62px !important;
+    padding: 10px 22px !important;
+  }
+
+  .page {
+    width: 100%;
+    max-width: none;
+    padding: 24px 22px 76px;
+  }
+
+  .two-col {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* 860px 이하 */
+@media (max-width: 860px) {
+  .page {
+    padding: 22px 18px 76px;
+  }
+
+  .tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 0 !important;
+  }
+
+  .tab {
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+    padding: 0 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    font-size: 12px !important;
+  }
+
+  .tab.active {
+    border-color: rgba(56, 189, 248, 0.55) !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+  }
+
+  table {
+    min-width: 720px;
+  }
+}
+
+/* 640px 이하: 모바일 최종 */
+@media (max-width: 640px) {
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    z-index: 300 !important;
+
+    width: 100% !important;
+    height: 104px !important;
+    min-height: 104px !important;
+
+    padding: 0 10px 10px !important;
+
+    display: grid !important;
+    grid-template-columns: auto minmax(84px, 1fr) auto !important;
+    grid-template-rows: 60px 42px !important;
+    align-items: center !important;
+    column-gap: 8px !important;
+    row-gap: 0 !important;
+  }
+
+  .logo-wrap {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: auto !important;
+    height: 60px !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  .admin-side-logo {
+    width: 116px !important;
+    max-width: 116px !important;
+  }
+
+  .side-title-wrap {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+
+    width: 100% !important;
+    height: 60px !important;
+
+    margin: 0 !important;
+    padding: 0 126px 0 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .side-title {
+    color: #dbeafe !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em !important;
+    white-space: nowrap !important;
+  }
+
+  .side-menu {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+
+    width: 100% !important;
+
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .side-menu li {
+    width: 100% !important;
+    height: 38px !important;
+    padding: 0 4px !important;
+
+    border-left: 0 !important;
+    border-radius: 13px !important;
+
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  .dashboard-header {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 400 !important;
+
+    width: auto !important;
+    height: 60px !important;
+    min-height: 60px !important;
+
+    padding: 0 10px 0 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .model-header {
+    position: fixed !important;
+
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+
+    z-index: 400 !important;
+
+    width: auto !important;
+    height: 58px !important;
+    min-height: 58px !important;
+
+    padding-right: 8px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+
+    gap: 5px !important;
+
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .top-action-btn {
+    width: auto !important;
+    min-width: 58px !important;
+
+    height: 34px !important;
+
+    padding: 0 9px !important;
+
+    border-radius: 9px !important;
+
+    font-size: 11px !important;
+    font-weight: 800 !important;
+
+    white-space: nowrap !important;
+
+    background: rgba(2, 8, 23, 0.36) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  }
+
+  .model-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-top: 100px !important;
+  }
+
+  .page {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px 10px 64px !important;
+  }
+
+  .header-title {
+    font-size: 18px !important;
+    line-height: 1.35 !important;
+  }
+
+  .header-sub {
+    font-size: 11px !important;
+  }
+
+  .tab {
+    min-height: 34px !important;
+    padding: 0 11px !important;
+    font-size: 11px !important;
+  }
+
+  .card,
+  .metric-card {
+    padding: 15px 11px !important;
+    border-radius: 16px !important;
+  }
+
+  .metric-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .filter-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    overflow: visible !important;
+  }
+
+  input:not([type="range"]),
+  select,
+  input[type="date"],
+  input[type="text"] {
+    height: 34px !important;
+    line-height: 34px !important;
+    font-size: 11px !important;
+    padding: 0 8px !important;
+    border-radius: 9px !important;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-danger,
+  .btn-sm {
+    width: auto !important;
+    min-width: 58px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    border-radius: 9px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+
+  input[type="file"],
+  #csv-input,
+  #bulk-upload-input,
+  #corr-search[style*="display:none"] {
+    display: none !important;
+  }
+
+  /* 낮은 확신도 샘플 */
+  #panel-samples .filter-row {
+    display: grid !important;
+    grid-template-columns: auto minmax(120px, 1fr) auto !important;
+    grid-template-areas:
+      "thresholdLabel thresholdBar thresholdValue"
+      "sentimentLabel sentimentSelect refreshBtn" !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+
+  #panel-samples .filter-row > .filter-label:first-child {
+    grid-area: thresholdLabel !important;
+  }
+
+  #panel-samples #thresh {
+    grid-area: thresholdBar !important;
+    width: 100% !important;
+  }
+
+  #panel-samples #thresh-val {
+    grid-area: thresholdValue !important;
+    min-width: 34px !important;
+    font-size: 12px !important;
+  }
+
+  #panel-samples .filter-label[style*="margin-left"] {
+    grid-area: sentimentLabel !important;
+    width: auto !important;
+    margin-left: 0 !important;
+    font-size: 11px !important;
+  }
+
+  #panel-samples #sent-filter {
+    grid-area: sentimentSelect !important;
+    width: 88px !important;
+    min-width: 88px !important;
+    max-width: 88px !important;
+  }
+
+  #panel-samples #samples-refresh {
+    grid-area: refreshBtn !important;
+    width: auto !important;
+    min-width: 68px !important;
+  }
+
+  /* 정답 레이블 평가 */
+  #panel-evaluate > div:first-child {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-bottom: 12px !important;
+  }
+
+  #panel-evaluate > div:first-child span,
+  #panel-evaluate > div:first-child code {
+    width: auto !important;
+    max-width: 100% !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+
+  #panel-evaluate > div:first-child span[style*="|"] {
+    display: none !important;
+  }
+
+  #download-sample-csv,
+  #bulk-upload-btn {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+  }
+
+  #panel-evaluate .upload-zone {
+    padding: 22px 14px !important;
+    border-radius: 14px !important;
+  }
+
+  /* 감성 정정 */
+  #panel-correction .filter-row:first-child {
+    display: grid !important;
+    grid-template-columns: 122px 90px 54px 58px !important;
+    gap: 8px !important;
+    align-items: center !important;
+    justify-content: start !important;
+  }
+
+  #corr-mode {
+    grid-column: 1 !important;
+    width: 122px !important;
+    min-width: 122px !important;
+    max-width: 122px !important;
+  }
+
+  #corr-sentiment {
+    grid-column: 2 !important;
+    width: 90px !important;
+    min-width: 90px !important;
+    max-width: 90px !important;
+  }
+
+  #corr-page-size {
+    grid-column: 3 !important;
+    width: 54px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+  }
+
+  #panel-correction .filter-row:first-child .btn-primary {
+    grid-column: 4 !important;
+    width: 58px !important;
+    min-width: 58px !important;
+    max-width: 58px !important;
+  }
+
+  #panel-correction .filter-row:first-child > div {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-left: 0 !important;
+  }
+
+  #panel-correction .filter-row:first-child > div .check-label {
+    width: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 11px !important;
+  }
+
+  #panel-correction .filter-row:first-child > div .btn-sm {
+    width: auto !important;
+    min-width: 72px !important;
+    height: 32px !important;
+  }
+
+  #panel-correction .filter-row:nth-of-type(2) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+  }
+
+  #corr-date-from,
+  #corr-date-to,
+  #conf-date-from,
+  #conf-date-to {
+    width: 104px !important;
+    min-width: 104px !important;
+    max-width: 104px !important;
+    height: 34px !important;
+    font-size: 10px !important;
+  }
+
+  #panel-correction .filter-row:nth-of-type(2) span:last-child {
+    display: none !important;
+  }
+
+  /* 테이블 */
+  table {
+    width: max-content !important;
+    min-width: 720px !important;
+  }
+
+  .panel > table,
+  .card table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+  }
+}
+
+/* 430px 이하 */
+@media (max-width: 430px) {
+  .page {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .header-title {
+    font-size: 17px !important;
+  }
+
+  .tab {
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+/* 360px 이하 */
+@media (max-width: 360px) {
+  .side-menu li {
+    font-size: 10px !important;
+  }
+
+  .header-title {
+    font-size: 16px !important;
+  }
+}
+
+
+
+/* =========================================================
+   관리자 공통 헤더/사이드바 - admin_dashboard.html 기준 완전 동일 오버라이드
+   기준: 붙여넣은 텍스트 (1).txt / admin_dashboard.html
+========================================================= */
+
+.admin-model-layout {
+  display: flex !important;
+  min-height: 100vh !important;
+  background: #020817 !important;
+}
+
+.sidebar {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 270px !important;
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 34%),
+    linear-gradient(180deg, #0b1020 0%, #020817 100%) !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.16) !important;
+  padding-top: 28px !important;
+  z-index: 100 !important;
+  box-shadow: 18px 0 45px rgba(0, 0, 0, 0.22) !important;
+  line-height: normal !important;
+}
+
+.logo-wrap {
+  margin: 0 24px 30px !important;
+  padding: 0 !important;
+  height: auto !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+
+.logo-wrap:hover {
+  transform: none !important;
+  border-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.admin-side-logo {
+  display: block !important;
+  width: 170px !important;
+  max-width: 170px !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+.side-title-wrap {
+  padding: 0 24px 14px !important;
+  margin-bottom: 18px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+  display: block !important;
+}
+
+.side-title {
+  color: #64748b !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  line-height: normal !important;
+  text-align: left !important;
+}
+
+.side-menu {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+.side-menu li {
+  height: 50px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding-left: 28px !important;
+  padding-right: 0 !important;
+  color: #94a3b8 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
+  border-left: 4px solid transparent !important;
+  border-radius: 0 !important;
+  border-top: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+  cursor: pointer !important;
+  transition: 0.2s ease !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.side-menu li:hover {
+  background: rgba(56, 189, 248, 0.08) !important;
+  color: #e0f2fe !important;
+}
+
+.side-menu li.active {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.18),
+    rgba(139, 92, 246, 0.12)
+  ) !important;
+  color: #7dd3fc !important;
+  border-left-color: #38bdf8 !important;
+  font-weight: 800 !important;
+}
+
+.model-main {
+  width: calc(100% - 270px) !important;
+  margin-left: 270px !important;
+  min-height: 100vh !important;
+  background: #020817 !important;
+}
+
+.model-header {
+  height: 74px !important;
+  min-height: 74px !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 0 30px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+  background: rgba(2, 8, 23, 0.86) !important;
+  backdrop-filter: blur(14px) !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+}
+
+.top-action-btn,
+.main-btn,
+.logout-btn {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  padding: 9px 16px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  line-height: normal !important;
+  display: inline-block !important;
+  align-items: initial !important;
+  justify-content: initial !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+
+.top-action-btn:hover,
+.main-btn:hover,
+.logout-btn:hover {
+  border-color: #38bdf8 !important;
+  color: #38bdf8 !important;
+  background: transparent !important;
+}
+
+@media (max-width: 1100px) {
+  .admin-model-layout {
+    flex-direction: column !important;
+  }
+
+  .sidebar {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 18px 22px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+  }
+
+  .logo-wrap {
+    width: 100% !important;
+    margin: 0 !important;
+    justify-content: center !important;
+  }
+
+  .admin-side-logo {
+    width: 148px !important;
+    max-width: 148px !important;
+  }
+
+  .side-title-wrap {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    border-bottom: 0 !important;
+  }
+
+  .side-title {
+    font-size: 13px !important;
+    text-align: center !important;
+  }
+
+  .side-menu {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+
+  .side-menu li {
+    width: 100% !important;
+    height: 44px !important;
+    padding: 0 10px !important;
+    justify-content: center !important;
+    border-left: 0 !important;
+    border-radius: 14px !important;
+    background: rgba(15, 23, 42, 0.58) !important;
+    border: 1px solid rgba(148, 163, 184, 0.12) !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .side-menu li.active {
+    border-left: 0 !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+  }
+
+  .model-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .model-header {
+    position: relative !important;
+    height: auto !important;
+    min-height: 62px !important;
+    padding: 10px 22px !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+  }
+
+  .main-btn,
+  .logout-btn {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 15px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    z-index: 300 !important;
+    width: 100% !important;
+    height: 104px !important;
+    min-height: 104px !important;
+    padding: 0 10px 10px !important;
+    display: grid !important;
+    grid-template-columns: auto minmax(84px, 1fr) auto !important;
+    grid-template-rows: 60px 42px !important;
+    align-items: center !important;
+    column-gap: 8px !important;
+    row-gap: 0 !important;
+  }
+
+  .logo-wrap {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: auto !important;
+    height: 60px !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  .admin-side-logo {
+    width: 126px !important;
+    max-width: 126px !important;
+  }
+
+  .side-title-wrap {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 60px !important;
+    margin: 0 !important;
+    padding: 0 126px 0 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .side-title {
+    color: #dbeafe !important;
+    font-size: 14px !important;
+    font-weight: 950 !important;
+    letter-spacing: -0.02em !important;
+    white-space: nowrap !important;
+  }
+
+  .side-menu {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .side-menu li {
+    width: 100% !important;
+    height: 38px !important;
+    padding: 0 4px !important;
+    border-left: 0 !important;
+    border-radius: 13px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  .model-header {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 400 !important;
+    width: auto !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    padding: 0 10px 0 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .main-btn,
+  .logout-btn {
+    width: auto !important;
+    min-width: 58px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 9px !important;
+    border-radius: 9px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    background: rgba(2, 8, 23, 0.36) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .model-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-top: 104px !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .sidebar {
+    height: 100px !important;
+    min-height: 100px !important;
+    padding: 0 8px 9px !important;
+    grid-template-columns: auto minmax(70px, 1fr) auto !important;
+    grid-template-rows: 58px 40px !important;
+    column-gap: 6px !important;
+  }
+
+  .logo-wrap {
+    height: 58px !important;
+  }
+
+  .admin-side-logo {
+    width: 112px !important;
+    max-width: 112px !important;
+  }
+
+  .side-title-wrap {
+    height: 58px !important;
+    padding: 0 112px 0 0 !important;
+  }
+
+  .side-title {
+    font-size: 12.5px !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  .model-header {
+    height: 58px !important;
+    min-height: 58px !important;
+    padding-right: 8px !important;
+    gap: 5px !important;
+  }
+
+  .main-btn,
+  .logout-btn {
+    min-width: 52px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+  }
+
+  .side-menu {
+    gap: 5px !important;
+  }
+
+  .side-menu li {
+    height: 36px !important;
+    font-size: 10.5px !important;
+    padding: 0 3px !important;
+  }
+
+  .model-main {
+    padding-top: 100px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-side-logo {
+    width: 100px !important;
+    max-width: 100px !important;
+  }
+
+  .side-title-wrap {
+    padding-right: 100px !important;
+  }
+
+  .side-title {
+    font-size: 11.5px !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  .main-btn,
+  .logout-btn {
+    min-width: 46px !important;
+    height: 31px !important;
+    min-height: 31px !important;
+    padding: 0 5px !important;
+    font-size: 9.8px !important;
+  }
+
+  .side-menu li {
+    font-size: 10px !important;
+    letter-spacing: -0.06em !important;
+  }
+}
+
+
+
+/* =========================================================
+   관리자 공통 헤더 버튼 크기 최종 보정
+   - 관리자 페이지 문구 위치는 기존 기준값 유지
+   - 메인으로 / 로그아웃 버튼만 동일한 박스 크기로 정렬
+========================================================= */
+.dashboard-header .main-btn,
+.dashboard-header .logout-btn,
+.admin-users-header .main-btn,
+.admin-users-header .logout-btn,
+.model-header .top-action-btn,
+.model-header .logout-btn {
+  box-sizing: border-box !important;
+  width: 82px !important;
+  min-width: 82px !important;
+  max-width: 82px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  font-family: "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+
+.dashboard-header .main-btn:hover,
+.dashboard-header .logout-btn:hover,
+.admin-users-header .main-btn:hover,
+.admin-users-header .logout-btn:hover,
+.model-header .top-action-btn:hover,
+.model-header .logout-btn:hover {
+  border-color: #38bdf8 !important;
+  color: #38bdf8 !important;
+  background: transparent !important;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .top-action-btn,
+  .model-header .logout-btn {
+    width: 78px !important;
+    min-width: 78px !important;
+    max-width: 78px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .top-action-btn,
+  .model-header .logout-btn {
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    border-radius: 9px !important;
+    background: rgba(2, 8, 23, 0.36) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .top-action-btn,
+  .model-header .logout-btn {
+    width: 56px !important;
+    min-width: 56px !important;
+    max-width: 56px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 !important;
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .top-action-btn,
+  .model-header .logout-btn {
+    width: 50px !important;
+    min-width: 50px !important;
+    max-width: 50px !important;
+    height: 31px !important;
+    min-height: 31px !important;
+    max-height: 31px !important;
+    padding: 0 !important;
+    font-size: 9.8px !important;
+  }
+}
+
+/* =========================================================
+   관리자 공통 사이드바 / 상단바 통일 최종본
+   기준: admin_dashboard.html 원본 그대로
+   적용: admin_users.html / sentiment_dashboard_dark.html
+========================================================= */
+
+/* ==============================
+   공통 레이아웃
+============================== */
+
+.admin-dashboard-layout,
+.admin-users-layout,
+.admin-model-layout {
+  display: flex !important;
+  min-height: 100vh !important;
+  background: #020817 !important;
+}
+
+/* ==============================
+   Sidebar - admin_dashboard.html 기준
+============================== */
+
+.sidebar,
+.sidebar * {
+  font-family: "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif !important;
+  box-sizing: border-box !important;
+}
+
+.sidebar {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+
+  width: 270px !important;
+
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 34%),
+    linear-gradient(180deg, #0b1020 0%, #020817 100%) !important;
+
+  border-right: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-bottom: 0 !important;
+
+  padding-top: 28px !important;
+
+  z-index: 100 !important;
+
+  box-shadow: 18px 0 45px rgba(0, 0, 0, 0.22) !important;
+  line-height: normal !important;
+}
+
+.logo-wrap {
+  margin: 0 24px 30px !important;
+  padding: 0 !important;
+
+  width: auto !important;
+  height: auto !important;
+
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  cursor: pointer !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+
+.logo-wrap:hover {
+  transform: none !important;
+  border-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.admin-side-logo {
+  display: block !important;
+
+  width: 170px !important;
+  max-width: 170px !important;
+  height: auto !important;
+
+  object-fit: contain !important;
+}
+
+.logo-small,
+.logo-main {
+  display: none !important;
+}
+
+.side-title-wrap {
+  padding: 0 24px 14px !important;
+  margin: 0 0 18px 0 !important;
+
+  display: block !important;
+
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+}
+
+.side-title {
+  color: #64748b !important;
+
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: normal !important;
+  letter-spacing: 0.04em !important;
+
+  text-align: left !important;
+  white-space: nowrap !important;
+}
+
+.side-menu {
+  list-style: none !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  display: block !important;
+  width: 100% !important;
+}
+
+.side-menu li {
+  height: 50px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  padding: 0 0 0 28px !important;
+  margin: 0 !important;
+
+  color: #94a3b8 !important;
+
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
+  letter-spacing: 0 !important;
+
+  border-left: 4px solid transparent !important;
+  border-top: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+
+  background: transparent !important;
+
+  cursor: pointer !important;
+  transition: 0.2s ease !important;
+
+  text-align: left !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.side-menu li:hover {
+  background: rgba(56, 189, 248, 0.08) !important;
+  color: #e0f2fe !important;
+}
+
+.side-menu li.active {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.18),
+    rgba(139, 92, 246, 0.12)
+  ) !important;
+
+  color: #7dd3fc !important;
+  border-left-color: #38bdf8 !important;
+  font-weight: 800 !important;
+}
+
+/* ==============================
+   Main - 클래스명 차이 흡수
+============================== */
+
+.dashboard-main,
+.admin-users-main,
+.model-main {
+  width: calc(100% - 270px) !important;
+  margin-left: 270px !important;
+  min-height: 100vh !important;
+
+  background: #020817 !important;
+}
+
+/* ==============================
+   Header - admin_dashboard.html 기준
+============================== */
+
+.dashboard-header,
+.admin-users-header,
+.model-header {
+  height: 74px !important;
+  min-height: 74px !important;
+
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+
+  gap: 10px !important;
+
+  padding: 0 30px !important;
+
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+  background: rgba(2, 8, 23, 0.86) !important;
+
+  backdrop-filter: blur(14px) !important;
+
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+}
+
+/* ==============================
+   Header Button - admin_dashboard.html 기준
+   고정폭 X / 기준 파일처럼 padding으로 크기 결정
+============================== */
+
+.dashboard-header .main-btn,
+.dashboard-header .logout-btn,
+.admin-users-header .main-btn,
+.admin-users-header .logout-btn,
+.model-header .main-btn,
+.model-header .logout-btn,
+.model-header .top-action-btn {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  padding: 9px 16px !important;
+  margin: 0 !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  background: transparent !important;
+  color: #cbd5e1 !important;
+
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  border-radius: 8px !important;
+
+  font-family: "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif !important;
+  font-size: inherit !important;
+  font-weight: 700 !important;
+  line-height: normal !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: 0.2s ease !important;
+}
+
+.dashboard-header .main-btn:hover,
+.dashboard-header .logout-btn:hover,
+.admin-users-header .main-btn:hover,
+.admin-users-header .logout-btn:hover,
+.model-header .main-btn:hover,
+.model-header .logout-btn:hover,
+.model-header .top-action-btn:hover {
+  border-color: #38bdf8 !important;
+  color: #38bdf8 !important;
+  background: transparent !important;
+}
+
+/* =========================================================
+   1100px 이하 - admin_dashboard.html 반응형 기준
+========================================================= */
+
+@media (max-width: 1100px) {
+  .admin-dashboard-layout,
+  .admin-users-layout,
+  .admin-model-layout {
+    flex-direction: column !important;
+  }
+
+  .sidebar {
+    position: relative !important;
+
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+
+    padding: 18px 22px 16px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+
+    box-shadow: none !important;
+  }
+
+  .logo-wrap {
+    width: 100% !important;
+    margin: 0 !important;
+    justify-content: center !important;
+  }
+
+  .admin-side-logo {
+    width: 148px !important;
+    max-width: 148px !important;
+  }
+
+  .side-title-wrap {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+
+    display: flex !important;
+    justify-content: center !important;
+
+    border-bottom: 0 !important;
+  }
+
+  .side-title {
+    font-size: 13px !important;
+    text-align: center !important;
+  }
+
+  .side-menu {
+    width: 100% !important;
+
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .side-menu li {
+    width: 100% !important;
+    height: 44px !important;
+
+    padding: 0 10px !important;
+
+    justify-content: center !important;
+
+    border-left: 0 !important;
+    border-radius: 14px !important;
+
+    background: rgba(15, 23, 42, 0.58) !important;
+    border: 1px solid rgba(148, 163, 184, 0.12) !important;
+
+    font-size: 13px !important;
+    font-weight: 800 !important;
+
+    text-align: center !important;
+
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .side-menu li.active {
+    border-left: 0 !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+  }
+
+  .dashboard-main,
+  .admin-users-main,
+  .model-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .dashboard-header,
+  .admin-users-header,
+  .model-header {
+    position: relative !important;
+
+    height: auto !important;
+    min-height: 62px !important;
+
+    padding: 10px 22px !important;
+
+    justify-content: flex-end !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .main-btn,
+  .model-header .logout-btn,
+  .model-header .top-action-btn {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: none !important;
+
+    padding: 0 15px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    font-size: 13px !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* =========================================================
+   640px 이하 모바일 - admin_dashboard.html 기준
+========================================================= */
+
+@media (max-width: 640px) {
+  .sidebar {
+    position: fixed !important;
+
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+
+    z-index: 300 !important;
+
+    width: 100% !important;
+    height: 104px !important;
+    min-height: 104px !important;
+
+    padding: 0 10px 10px !important;
+
+    display: grid !important;
+    grid-template-columns: auto minmax(84px, 1fr) auto !important;
+    grid-template-rows: 60px 42px !important;
+
+    align-items: center !important;
+
+    column-gap: 8px !important;
+    row-gap: 0 !important;
+
+    box-shadow: none !important;
+  }
+
+  .logo-wrap {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+
+    width: auto !important;
+    height: 60px !important;
+
+    margin: 0 !important;
+
+    justify-content: flex-start !important;
+  }
+
+  .admin-side-logo {
+    width: 126px !important;
+    max-width: 126px !important;
+  }
+
+  .side-title-wrap {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+
+    width: 100% !important;
+    height: 60px !important;
+
+    margin: 0 !important;
+    padding: 0 126px 0 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .side-title {
+    color: #dbeafe !important;
+
+    font-size: 14px !important;
+    font-weight: 950 !important;
+    letter-spacing: -0.02em !important;
+
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+
+  .side-menu {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+
+    width: 100% !important;
+
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .side-menu li {
+    width: 100% !important;
+    height: 38px !important;
+
+    padding: 0 4px !important;
+
+    border-left: 0 !important;
+    border-radius: 13px !important;
+
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  .dashboard-header,
+  .admin-users-header,
+  .model-header {
+    position: fixed !important;
+
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+
+    z-index: 400 !important;
+
+    width: auto !important;
+
+    height: 60px !important;
+    min-height: 60px !important;
+
+    padding: 0 10px 0 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+
+    gap: 6px !important;
+
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .main-btn,
+  .model-header .logout-btn,
+  .model-header .top-action-btn {
+    width: auto !important;
+    min-width: 58px !important;
+    max-width: none !important;
+
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: none !important;
+
+    padding: 0 9px !important;
+
+    border-radius: 9px !important;
+
+    font-size: 11px !important;
+    font-weight: 800 !important;
+
+    white-space: nowrap !important;
+
+    background: rgba(2, 8, 23, 0.36) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  }
+
+  .dashboard-main,
+  .admin-users-main,
+  .model-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-top: 104px !important;
+  }
+}
+
+/* =========================================================
+   430px 이하 - admin_dashboard.html 기준
+========================================================= */
+
+@media (max-width: 430px) {
+  .sidebar {
+    height: 100px !important;
+    min-height: 100px !important;
+
+    padding: 0 8px 9px !important;
+
+    grid-template-columns: auto minmax(70px, 1fr) auto !important;
+    grid-template-rows: 58px 40px !important;
+
+    column-gap: 6px !important;
+  }
+
+  .logo-wrap {
+    height: 58px !important;
+  }
+
+  .admin-side-logo {
+    width: 112px !important;
+    max-width: 112px !important;
+  }
+
+  .side-title-wrap {
+    height: 58px !important;
+    padding: 0 112px 0 0 !important;
+  }
+
+  .side-title {
+    font-size: 12.5px !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  .dashboard-header,
+  .admin-users-header,
+  .model-header {
+    height: 58px !important;
+    min-height: 58px !important;
+
+    padding-right: 8px !important;
+
+    gap: 5px !important;
+  }
+
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .main-btn,
+  .model-header .logout-btn,
+  .model-header .top-action-btn {
+    width: auto !important;
+    min-width: 52px !important;
+    max-width: none !important;
+
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: none !important;
+
+    padding: 0 7px !important;
+
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+  }
+
+  .side-menu {
+    gap: 5px !important;
+  }
+
+  .side-menu li {
+    height: 36px !important;
+
+    padding: 0 3px !important;
+
+    font-size: 10.5px !important;
+  }
+
+  .dashboard-main,
+  .admin-users-main,
+  .model-main {
+    padding-top: 100px !important;
+  }
+}
+
+/* =========================================================
+   360px 이하 - admin_dashboard.html 기준
+========================================================= */
+
+@media (max-width: 360px) {
+  .admin-side-logo {
+    width: 100px !important;
+    max-width: 100px !important;
+  }
+
+  .side-title-wrap {
+    padding-right: 100px !important;
+  }
+
+  .side-title {
+    font-size: 11.5px !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .main-btn,
+  .model-header .logout-btn,
+  .model-header .top-action-btn {
+    width: auto !important;
+    min-width: 46px !important;
+    max-width: none !important;
+
+    height: 31px !important;
+    min-height: 31px !important;
+    max-height: none !important;
+
+    padding: 0 5px !important;
+
+    font-size: 9.8px !important;
+  }
+
+  .side-menu li {
+    font-size: 10px !important;
+    letter-spacing: -0.06em !important;
+  }
+}
+
+/* =========================================================
+   데스크톱 관리자 사이드바 / 상단바 최종 보정
+   모바일은 이미 맞으므로 1101px 이상만 강제 적용
+========================================================= */
+
+@media (min-width: 1101px) {
+  .admin-dashboard-layout,
+  .admin-users-layout,
+  .admin-model-layout {
+    display: flex !important;
+    min-height: 100vh !important;
+    background: #020817 !important;
+  }
+
+  /* ==============================
+     Desktop Sidebar
+  ============================== */
+
+  .sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+
+    width: 270px !important;
+    min-width: 270px !important;
+    max-width: 270px !important;
+
+    height: auto !important;
+    min-height: 100vh !important;
+
+    padding: 28px 0 0 0 !important;
+    margin: 0 !important;
+
+    display: block !important;
+
+    background:
+      radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 34%),
+      linear-gradient(180deg, #0b1020 0%, #020817 100%) !important;
+
+    border-right: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-bottom: 0 !important;
+
+    box-shadow: 18px 0 45px rgba(0, 0, 0, 0.22) !important;
+
+    z-index: 100 !important;
+  }
+
+  .logo-wrap {
+    width: auto !important;
+    height: auto !important;
+
+    margin: 0 24px 30px !important;
+    padding: 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    transform: none !important;
+  }
+
+  .logo-wrap:hover {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .admin-side-logo {
+    display: block !important;
+
+    width: 170px !important;
+    min-width: 170px !important;
+    max-width: 170px !important;
+
+    height: auto !important;
+
+    object-fit: contain !important;
+  }
+
+  .side-title-wrap {
+    width: auto !important;
+    height: auto !important;
+
+    margin: 0 0 18px 0 !important;
+    padding: 0 24px 14px !important;
+
+    display: block !important;
+
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+  }
+
+  .side-title {
+    color: #64748b !important;
+
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: normal !important;
+    letter-spacing: 0.04em !important;
+
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+
+  .side-menu {
+    width: 100% !important;
+
+    display: block !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    list-style: none !important;
+  }
+
+  .side-menu li {
+    width: 100% !important;
+    height: 50px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    padding: 0 0 0 28px !important;
+    margin: 0 !important;
+
+    color: #94a3b8 !important;
+
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+    letter-spacing: 0 !important;
+
+    text-align: left !important;
+
+    background: transparent !important;
+
+    border-left: 4px solid transparent !important;
+    border-top: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-radius: 0 !important;
+
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+
+    cursor: pointer !important;
+    transition: 0.2s ease !important;
+  }
+
+  .side-menu li:hover {
+    background: rgba(56, 189, 248, 0.08) !important;
+    color: #e0f2fe !important;
+  }
+
+  .side-menu li.active {
+    background: linear-gradient(
+      90deg,
+      rgba(56, 189, 248, 0.18),
+      rgba(139, 92, 246, 0.12)
+    ) !important;
+
+    color: #7dd3fc !important;
+    border-left-color: #38bdf8 !important;
+    font-weight: 800 !important;
+  }
+
+  /* ==============================
+     Desktop Main / Header
+  ============================== */
+
+  .dashboard-main,
+  .admin-users-main,
+  .model-main {
+    width: calc(100% - 270px) !important;
+    margin-left: 270px !important;
+
+    min-height: 100vh !important;
+    padding-top: 0 !important;
+
+    background: #020817 !important;
+  }
+
+  .dashboard-header,
+  .admin-users-header,
+  .model-header {
+    position: sticky !important;
+    top: 0 !important;
+
+    width: 100% !important;
+
+    height: 74px !important;
+    min-height: 74px !important;
+    max-height: 74px !important;
+
+    padding: 0 30px !important;
+    margin: 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+
+    background: rgba(2, 8, 23, 0.86) !important;
+
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border-top: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+
+    box-shadow: none !important;
+    backdrop-filter: blur(14px) !important;
+
+    z-index: 50 !important;
+  }
+
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .main-btn,
+  .model-header .logout-btn,
+  .model-header .top-action-btn {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    padding: 9px 16px !important;
+    margin: 0 !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: transparent !important;
+    color: #cbd5e1 !important;
+
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    border-radius: 8px !important;
+
+    font-family: "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: normal !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+
+    cursor: pointer !important;
+    box-shadow: none !important;
+  }
+
+  .dashboard-header .main-btn:hover,
+  .dashboard-header .logout-btn:hover,
+  .admin-users-header .main-btn:hover,
+  .admin-users-header .logout-btn:hover,
+  .model-header .main-btn:hover,
+  .model-header .logout-btn:hover,
+  .model-header .top-action-btn:hover {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+    background: transparent !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="admin-model-layout">
+
+  <aside class="sidebar">
+    <div class="logo-wrap" onclick="location.href='/view/admin_dashboard.html'">
+      <img class="admin-side-logo" src="/view/img/header_logo.svg?v=2" alt="DATA 다타 로고">
+    </div>
+
+    <div class="side-title-wrap">
+      <div class="side-title">관리자 페이지</div>
+    </div>
+
+    <ul class="side-menu">
+      <li onclick="location.href='/view/admin_dashboard.html'">
+        수집 정보
+      </li>
+      <li onclick="location.href='/view/admin_users.html'">
+        회원 정보
+      </li>
+      <li class="active" onclick="location.href='/view/sentiment_dashboard_dark.html'">
+        모델 보정
+      </li>
+    </ul>
+  </aside>
+
+  <main class="model-main">
+    <header class="model-header">
+      <button type="button" class="top-action-btn" onclick="location.href='/view/main.html'">
+        메인으로
+      </button>
+
+      <button type="button" class="top-action-btn logout-btn" onclick="logout()">
+        로그아웃
+      </button>
+    </header>
+<div class="page">
+
+  <!-- 헤더 -->
+  <div class="header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div>
+        <div class="header-title">모델 보정 어드민</div>
+        <div class="header-sub">KR-FinBert-SC · 품질 평가 · 감성 정정 · Fine-tuning</div>
+      </div>
+      <span id="dev-badge" style="display:none; font-size:11px; font-weight:500; padding:3px 10px; border-radius:10px; background:#2b2010; color:#f0a020; border:1px solid #4a3010;">DEV MODE</span>
+    </div>
+  </div>
+<script>
+  // DEV_MODE는 하단 스크립트에서 선언됨 — 여기서는 직접 체크
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof DEV_MODE !== 'undefined' && DEV_MODE) {
+      document.getElementById('dev-badge').style.display = 'inline-block';
+    }
+  });
+</script>
+
+  <!-- 탭 -->
+  <div class="tabs">
+    <button class="tab active" data-tab="confidence">Confidence 분포</button>
+    <button class="tab"        data-tab="samples">낮은 확신도 샘플</button>
+    <button class="tab"        data-tab="evaluate">정답 레이블 평가</button>
+    <button class="tab"        data-tab="correction">감성 정정</button>
+    <button class="tab"        data-tab="finetune">Fine-tuning</button>
+    <button class="tab"        data-tab="stopwords">불용어 관리</button>
+    <button class="tab"        data-tab="reprocess">아티클 재처리</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 패널 1: Confidence 분포                        -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="panel-confidence" class="panel active">
+    <div class="filter-row" id="conf-filter-row">
+      <span class="filter-label">기간</span>
+      <input type="date" id="conf-date-from" style="background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:4px 8px;font-size:12px;">
+      <span class="filter-label">~</span>
+      <input type="date" id="conf-date-to"   style="background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:4px 8px;font-size:12px;">
+      <button class="btn" id="conf-apply-btn" onclick="applyConfidenceFilter()">조회</button>
+      <button class="btn" id="conf-reset-btn" onclick="resetConfidenceFilter()" style="background:transparent;border:1px solid var(--border2);color:var(--text2);">전체 기간</button>
+      <span id="conf-date-label" style="font-size:11px;color:var(--text3);margin-left:4px;"></span>
+    </div>
+    <div id="conf-loading" class="state-msg">불러오는 중...</div>
+    <div id="conf-error" class="error-msg" style="display:none"></div>
+    <div id="conf-content" style="display:none">
+      <div class="metric-grid" id="conf-metrics"></div>
+      <div class="two-col">
+        <div>
+          <div class="section-title">감성별 분포</div>
+          <div id="sent-bars"></div>
+          <div class="legend">
+            <span><span class="legend-dot" style="background:#5bba4a"></span>고확신 ≥0.80</span>
+            <span><span class="legend-dot" style="background:#f0a020"></span>중간 0.55–0.80</span>
+            <span><span class="legend-dot" style="background:#f05c5c"></span>저확신 &lt;0.55</span>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Confidence 히스토그램</div>
+          <div style="position:relative; height:180px;">
+            <canvas id="histChart" role="img" aria-label="감성 분류 confidence 점수 히스토그램"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="section-title">감성별 상세 통계</div>
+      <table>
+        <thead><tr>
+          <th>감성</th><th>건수</th><th>평균 score</th>
+          <th>고확신 (≥0.8)</th><th>중간 (0.55~0.8)</th><th>저확신 (&lt;0.55)</th>
+        </tr></thead>
+        <tbody id="conf-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 패널 2: 낮은 확신도 샘플                        -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="panel-samples" class="panel">
+    <div class="filter-row">
+      <span class="filter-label">임계값</span>
+      <input type="range" id="thresh" min="0.5" max="0.8" step="0.05" value="0.55" style="width:120px;">
+      <span class="filter-val" id="thresh-val">0.55</span>
+      <span class="filter-label" style="margin-left:6px;">감성</span>
+      <select id="sent-filter">
+        <option value="">전체</option>
+        <option value="positive">positive</option>
+        <option value="negative">negative</option>
+        <option value="neutral">neutral</option>
+      </select>
+      <button class="btn" id="samples-refresh">조회</button>
+    </div>
+    <div id="samples-loading" class="state-msg">불러오는 중...</div>
+    <div id="samples-error" class="error-msg" style="display:none"></div>
+    <div id="samples-content" style="display:none">
+      <div class="count-label" id="samples-count"></div>
+      <div id="samples-list"></div>
+      <div class="pagination" id="samples-pagination" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 패널 3: 정답 레이블 평가                        -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="panel-evaluate" class="panel">
+    <div style="margin-bottom:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <span style="font-size:13px;color:var(--text3)">샘플 CSV 형식:</span>
+      <code style="font-size:12px;color:var(--text2);background:var(--bg3);padding:2px 8px;border-radius:4px;">newsID,true_sentiment</code>
+      <button class="btn btn-sm" id="download-sample-csv" style="color:var(--blue)">📥 샘플 CSV 다운로드</button>
+      <span style="color:var(--text3);font-size:12px;">|</span>
+      <span style="font-size:13px;color:var(--text3)">Gemini 재분류 CSV 일괄 반영:</span>
+      <input type="file" id="bulk-upload-input" accept=".csv" style="display:none">
+      <button class="btn btn-sm" id="bulk-upload-btn" style="color:var(--green)">📤 일괄 업로드</button>
+      <span id="bulk-upload-result" style="font-size:12px;color:var(--text3)"></span>
+    </div>
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="csv-input" accept=".csv" style="display:none">
+      <div class="upload-main">CSV 파일을 클릭하거나 드래그해서 업로드</div>
+      <div class="upload-sub">필수 컬럼: newsID, true_sentiment &nbsp;|&nbsp; title 등 추가 컬럼은 무시됩니다</div>
+    </div>
+    <div id="eval-options" style="display:none">
+      <div class="option-row">
+        <label class="check-label">
+          <input type="checkbox" id="kw-boost" checked>
+          Admin 키워드 보정 적용
+        </label>
+        <button class="btn btn-primary" id="eval-run">평가 실행</button>
+      </div>
+      <div id="eval-file-info" style="font-size:12px;color:var(--text3);margin-bottom:.5rem;"></div>
+    </div>
+    <div id="eval-loading" class="state-msg" style="display:none">평가 중...</div>
+    <div id="eval-error" class="error-msg" style="display:none"></div>
+    <div id="eval-result" style="display:none">
+      <div class="metric-grid" id="eval-metrics"></div>
+      <div class="two-col">
+        <div>
+          <div class="section-title">클래스별 지표</div>
+          <table>
+            <thead><tr><th>클래스</th><th>precision</th><th>recall</th><th>F1</th><th>support</th></tr></thead>
+            <tbody id="class-tbody"></tbody>
+          </table>
+        </div>
+        <div>
+          <div class="section-title">Confusion Matrix</div>
+          <div id="cm-container"></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">오분류 샘플</div>
+        <div id="mis-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 패널 4: 감성 정정                              -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="panel-correction" class="panel">
+
+    <!-- 필터 1행: 모드 + 감성 + 페이지크기 + 조회 -->
+    <div class="filter-row">
+      <select id="corr-mode" onchange="corrModeChange()">
+        <option value="low_confidence">낮은 확신도 우선</option>
+        <option value="search">제목 검색</option>
+        <option value="all">전체</option>
+      </select>
+      <input type="text" id="corr-search" placeholder="검색어 입력..." style="display:none"
+             onkeydown="if(event.key==='Enter') loadCorrection(1)">
+      <select id="corr-sentiment">
+        <option value="">감성 전체</option>
+        <option value="positive">positive</option>
+        <option value="negative">negative</option>
+        <option value="neutral">neutral</option>
+      </select>
+      <select id="corr-page-size">
+        <option value="10">10건</option>
+        <option value="20" selected>20건</option>
+        <option value="50">50건</option>
+      </select>
+      <button class="btn btn-primary" onclick="loadCorrection(1)">조회</button>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+        <label class="check-label" style="font-size:12px;color:var(--text2);">
+          <input type="checkbox" id="corr-exclude-trained" checked>
+          학습됨 제외
+        </label>
+        <button class="btn btn-sm" id="corr-export" onclick="exportCorrectionsCsv()" style="color:var(--blue)">📥 CSV 추출</button>
+      </div>
+    </div>
+    <!-- 필터 2행: 발행일 범위 -->
+    <div class="filter-row" style="margin-top:-4px;margin-bottom:1rem;">
+      <span class="filter-label" style="font-size:12px;">발행일</span>
+      <input type="date" id="corr-date-from"
+             style="background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:4px 8px;font-size:12px;">
+      <span class="filter-label" style="font-size:12px;">~</span>
+      <input type="date" id="corr-date-to"
+             style="background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:4px 8px;font-size:12px;">
+      <button class="btn btn-sm" onclick="document.getElementById('corr-date-from').value='';document.getElementById('corr-date-to').value='';"
+              style="color:var(--text3);font-size:12px;">초기화</button>
+      <span style="font-size:11px;color:var(--text3);margin-left:6px;">※ 4만 건 이상 — 날짜 범위를 지정하면 빠릅니다</span>
+    </div>
+
+    <!-- 초기 안내 (조회 전) -->
+    <div id="corr-hint" class="state-msg" style="display:block;color:var(--text3);">
+      🔍 필터를 선택한 후 <strong style="color:var(--text2);">조회</strong> 버튼을 눌러주세요.<br>
+      <span style="font-size:12px;">발행일 범위를 지정하면 응답 속도가 크게 향상됩니다.</span>
+    </div>
+
+    <div id="corr-loading" class="state-msg" style="display:none">불러오는 중...</div>
+    <div id="corr-error" class="error-msg" style="display:none"></div>
+    <div id="corr-content" style="display:none">
+      <div class="count-label" id="corr-count"></div>
+      <div id="corr-list"></div>
+      <div class="pagination" id="corr-pagination"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 패널 5: Fine-tuning                            -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="panel-finetune" class="panel">
+
+    <div id="ft-loading" class="state-msg">불러오는 중...</div>
+    <div id="ft-error" class="error-msg" style="display:none"></div>
+    <div id="ft-content" style="display:none">
+
+      <!-- 현황 카드 -->
+      <div class="metric-grid" id="ft-metrics"></div>
+
+      <!-- 실행 중 모니터링 박스 -->
+      <div id="ft-running-box" class="card" style="display:none; margin-bottom:1.5rem; border-left:3px solid #38bdf8;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#38bdf8; animation:pulse 1.2s infinite;"></span>
+          <span style="font-size:13px; font-weight:600; color:#38bdf8;">Fine-tuning 실행 중</span>
+          <span style="font-size:11px; color:var(--text3); margin-left:auto;" id="ft-auto-refresh-label"></span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:12px;">
+          <div><div style="font-size:11px;color:var(--text3)">학습 건수</div><div style="font-size:18px;font-weight:600;color:var(--text1)" id="ft-mon-count">-</div></div>
+          <div><div style="font-size:11px;color:var(--text3)">경과 시간</div><div style="font-size:18px;font-weight:600;color:#38bdf8" id="ft-mon-elapsed">-</div></div>
+          <div><div style="font-size:11px;color:var(--text3)">시작 시각</div><div style="font-size:15px;font-weight:500;color:var(--text2)" id="ft-mon-started">-</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3)">30초마다 자동 새로고침됩니다. 완료되면 상태가 자동으로 갱신됩니다.</div>
+      </div>
+
+      <!-- 진행률 + 수동 트리거 -->
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="section-title">자동 트리거 진행률</div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text2); margin-bottom:4px;">
+          <span id="ft-progress-label"></span>
+          <span id="ft-progress-pct"></span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="ft-progress-bar" style="background:#639922;"></div>
+        </div>
+        <div style="font-size:11px; color:var(--text3); margin-top:6px;" id="ft-progress-sub"></div>
+        <div style="margin-top:1rem; display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-primary" id="ft-run-btn" onclick="triggerFinetune()">수동 실행</button>
+          <button class="btn" onclick="loadFinetune()">새로고침</button>
+          <span id="ft-run-msg" style="font-size:12px; color:var(--text2);"></span>
+        </div>
+      </div>
+
+      <!-- 이력 테이블 -->
+      <div class="section-title">실행 이력</div>
+      <table>
+        <thead><tr>
+          <th>ID</th><th>트리거</th><th>상태</th><th>학습 건수</th>
+          <th>train accuracy</th><th>시작</th><th>완료</th>
+        </tr></thead>
+        <tbody id="ft-history-tbody"></tbody>
+      </table>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 패널 6: 불용어 관리                              -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="panel-stopwords" class="panel">
+    <div class="card" style="margin-bottom:1.2rem;">
+      <div class="section-title" style="margin-bottom:10px;">불용어 등록</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+        <div>
+          <div class="modal-label">단어</div>
+          <input type="text" id="sw-word-input" placeholder="예) 습니다" style="width:180px;">
+        </div>
+        <div>
+          <div class="modal-label">등록 사유 (선택)</div>
+          <input type="text" id="sw-reason-input" placeholder="예) 형태소 분석 오류" style="width:260px;">
+        </div>
+        <button class="btn btn-primary" onclick="addStopword()" style="margin-bottom:1px;">등록</button>
+      </div>
+      <div id="sw-add-msg" style="font-size:12px;color:var(--green);margin-top:8px;min-height:18px;"></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <div class="section-title" style="margin:0;">등록된 불용어</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="text" id="sw-search-input" placeholder="검색" style="width:140px;" oninput="filterStopwords()">
+        <button class="btn btn-sm" onclick="loadStopwords()">새로고침</button>
+      </div>
+    </div>
+    <div id="sw-loading" class="state-msg" style="display:block">불러오는 중...</div>
+    <div id="sw-error"   class="error-msg" style="display:none"></div>
+    <div id="sw-content" style="display:none">
+      <div class="count-label" id="sw-count"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>단어</th><th>등록 사유</th><th>등록일시</th>
+            <th style="width:60px;text-align:center;">삭제</th>
+          </tr>
+        </thead>
+        <tbody id="sw-tbody"></tbody>
+      </table>
+      <div id="sw-empty" class="empty-msg" style="display:none;text-align:center;">등록된 불용어가 없습니다.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 패널 7: 아티클 재처리                            -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="panel-reprocess" class="panel">
+
+    <!-- 검색 카드 -->
+    <div class="card" style="margin-bottom:1.2rem;">
+      <div class="section-title" style="margin-bottom:10px;">아티클 조회</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+        <div>
+          <div class="modal-label">Article ID</div>
+          <input type="text" id="rp-article-id" placeholder="예) 2024-0412-001" style="width:260px;"
+                 onkeydown="if(event.key==='Enter') searchArticle()">
+        </div>
+        <button class="btn btn-primary" id="rp-search-btn" onclick="searchArticle()">조회</button>
+        <button class="btn" onclick="clearReprocess()">초기화</button>
+        <button class="btn btn-danger" id="rp-disable-btn" onclick="openDisableModal()" disabled>삭제</button>
+      </div>
+      <div id="rp-search-error" class="error-msg" style="display:none;margin-top:8px;"></div>
+    </div>
+
+    <!-- 조회 결과 -->
+    <div id="rp-result" style="display:none;">
+
+      <!-- 현재 상태 카드 -->
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="section-title" style="margin-bottom:12px;">현재 데이터 상태</div>
+        <div id="rp-article-info"></div>
+      </div>
+
+      <!-- 재처리 선택 카드 -->
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="section-title" style="margin-bottom:12px;">재처리 항목 선택</div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:1rem;">
+          <label class="check-label">
+            <input type="checkbox" id="rp-chk-sentiment" checked>
+            감성 분류 <span style="font-size:11px;color:var(--text3)">(sentiment, sentiment_score)</span>
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="rp-chk-keywords" checked>
+            키워드 <span style="font-size:11px;color:var(--text3)">(keywords)</span>
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="rp-chk-summary" checked>
+            요약 <span style="font-size:11px;color:var(--text3)">(summary)</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="rp-run-btn" onclick="runReprocess()">재처리 실행</button>
+          <span id="rp-run-msg" style="font-size:12px;color:var(--text3);"></span>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--text3);line-height:1.6;">
+          ⚠ 선택된 필드를 초기화한 뒤 즉시 재처리합니다. 배치 스케줄과 무관하게 동기 실행됩니다.<br>
+          ⚠ 삭제 버튼은 해당 아티클을 파이프라인 처리 대상에서 제외합니다. 데이터는 유지됩니다.
+        </div>
+      </div>
+
+      <!-- 재처리 결과 -->
+      <div id="rp-after" style="display:none;">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:12px;">재처리 결과</div>
+          <div id="rp-process-result" style="margin-bottom:12px;"></div>
+          <div class="section-title" style="margin-bottom:8px;">갱신된 데이터</div>
+          <div id="rp-after-info"></div>
+        </div>
+      </div>
+
+    </div><!-- /rp-result -->
+
+    <!-- 빈 상태 -->
+    <div id="rp-empty" class="state-msg">Article ID를 입력하고 조회하세요.</div>
+
+  </div>
+
+</div><!-- /page -->
+  </main>
+</div>
+
+<!-- 정정 모달 -->
+<div class="modal-overlay" id="corr-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">감성 정정</div>
+    <div style="margin-bottom:.5rem;">
+      <div class="modal-label">제목</div>
+      <div id="modal-news-title" style="font-size:13px;font-weight:500;margin-bottom:.75rem;line-height:1.5;"></div>
+      <div class="modal-label">본문 요약</div>
+      <div class="modal-content-text" id="modal-news-content"></div>
+      <div style="display:flex; gap:16px; margin-bottom:.75rem; font-size:12px;">
+        <span>현재 분류: <span id="modal-current-sent"></span></span>
+        <span>확신도: <span id="modal-score" style="font-weight:500;"></span></span>
+      </div>
+    </div>
+    <div class="modal-label" style="margin-bottom:6px;">정정할 감성 선택</div>
+    <div style="display:flex; gap:8px; margin-bottom:1rem;" id="modal-sent-btns"></div>
+    <div class="modal-label" style="margin-bottom:4px;">정정 사유 (선택)</div>
+    <textarea id="modal-memo" placeholder="오분류 이유나 특이사항을 메모할 수 있습니다."></textarea>
+    <div class="modal-label" style="margin:8px 0 4px;">정정자</div>
+    <input type="text" id="modal-corrected-by" value="admin" style="width:160px;">
+    <div class="modal-footer" style="margin-top:1rem;">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" id="modal-submit" onclick="submitCorrection()">정정 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 비활성화 확인 모달 -->
+<div class="modal-overlay" id="disable-modal">
+  <div class="modal" style="width:440px;">
+    <div class="modal-title" style="color:var(--red);">아티클 삭제</div>
+    <div class="modal-body">
+      <div style="margin-bottom:.75rem;">
+        <div class="modal-label">Article ID</div>
+        <div id="disable-article-id" style="font-size:13px;font-weight:500;color:var(--text);"></div>
+      </div>
+      <div style="margin-bottom:.75rem;">
+        <div class="modal-label">제목</div>
+        <div id="disable-article-title" style="font-size:13px;color:var(--text2);line-height:1.5;"></div>
+      </div>
+      <div id="disable-warning" style="background:var(--red-bg);border:1px solid rgba(239,68,68,.25);border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--red);line-height:1.6;">
+        삭제하면 파이프라인 재처리·감성 분류 대상에서 제외됩니다.<br>
+        원본 데이터는 유지되며 재처리 탭에서 언제든 재조회할 수 있습니다.
+      </div>
+      <div id="disable-result" style="display:none;background:var(--green-bg);border:1px solid rgba(34,197,94,.25);border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--green);line-height:1.6;">
+        ✓ 삭제 처리가 완료되었습니다.
+      </div>
+    </div>
+    <div class="modal-footer" id="disable-modal-footer">
+      <button class="btn" id="disable-cancel-btn" onclick="closeDisableModal()">취소</button>
+      <button class="btn btn-danger" id="disable-submit-btn" onclick="submitDisable()" style="font-weight:600;">삭제 확인</button>
+      <button class="btn btn-primary" id="disable-close-btn" onclick="closeDisableModal()" style="display:none;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div id="toast"></div>
+
+<script>
+
+async function logout(){
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("user_name");
+  localStorage.removeItem("user_role");
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  localStorage.removeItem("userName");
+
+  sessionStorage.removeItem("access_token");
+  sessionStorage.removeItem("user_name");
+  sessionStorage.removeItem("user_role");
+  sessionStorage.removeItem("token");
+  sessionStorage.removeItem("role");
+  sessionStorage.removeItem("userName");
+  try {
+    await axios.post("/logout");
+  } catch (e) {
+    console.error("로그아웃 실패:", e);
+  }
+  location.href='/view/main.html'
+}
+// ── 공통 유틸 ─────────────────────────────────────────
+const LABELS = ['positive','negative','neutral'];
+const BADGE  = { positive:'badge-pos', negative:'badge-neg', neutral:'badge-neu' };
+const SENT_LABEL = { positive:'긍정', negative:'부정', neutral:'중립' };
+
+// 상단 공통 유틸에 이스케이프 함수 추가
+function escTitle(t) {
+  return (t || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, '&#39;')
+    .replace(/"/g, '&quot;')
+    .replace(/\r?\n/g, ' ');
+}
+
+// DOM 헬퍼
+const $       = id => document.getElementById(id);
+const html    = (id, v) => { const el=$( id); if(el) el.innerHTML = v; };
+const text    = (id, v) => { const el=$(id); if(el) el.textContent = v; };
+const show    = id     => { const el=$(id); if(el) el.style.display=''; };
+const hide    = id     => { const el=$(id); if(el) el.style.display='none'; };
+
+// 색상 헬퍼 (다크 모드 팔레트)
+const scoreHex   = s => s >= 0.8 ? '#5bba4a' : s >= 0.55 ? '#f0a020' : '#f05c5c';
+const scoreColor = s => s >= 0.8 ? 'c-green'  : s >= 0.55 ? 'c-amber'  : 'c-red';
+const rateColor  = r => r <= 0.1 ? 'c-green'  : r <= 0.2  ? 'c-amber'  : 'c-red';
+
+// 배지 생성
+const badge = sent => `<span class="badge ${BADGE[sent]||'badge-neu'}">${SENT_LABEL[sent]||sent}</span>`;
+
+// 토스트 알림
+let _toastTimer;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── DEV MODE ──────────────────────────────────────────
+// 로컬 미리보기용. 서버 없이 더미 데이터로 모든 탭을 확인할 수 있습니다.
+// true: 더미 데이터 사용 / false: 실서버 API 사용
+const DEV_MODE = false;
+
+// ── API BASE URL ───────────────────────────────────────
+// 실서버 주소를 여기에 입력하세요. 빈 문자열이면 현재 도메인 기준 상대경로로 요청합니다.
+// 예) 'http://localhost:8000' 또는 'https://api.your-domain.com'
+const API_BASE_URL = 'http://100.99.254.68:8000/pipeline';
+
+const DUMMY = {
+  confidence: {
+    total_classified: 4823, avg_confidence: 0.781,
+    low_confidence_rate: 0.092, low_conf_threshold: 0.55,
+    date_from: null, date_to: null,
+    by_sentiment: [
+      { sentiment:'positive', count:1956, avg_score:0.832, high:1540, mid:380, low:36 },
+      { sentiment:'negative', count:2107, avg_score:0.798, high:1520, mid:498, low:89 },
+      { sentiment:'neutral',  count:760,  avg_score:0.671, high:340,  mid:298, low:122 },
+    ],
+    histogram: [
+      {bucket:'0.50~0.55',count:163},{bucket:'0.55~0.60',count:210},
+      {bucket:'0.60~0.65',count:285},{bucket:'0.65~0.70',count:340},
+      {bucket:'0.70~0.75',count:430},{bucket:'0.75~0.80',count:512},
+      {bucket:'0.80~0.85',count:680},{bucket:'0.85~0.90',count:890},
+      {bucket:'0.90~0.95',count:760},{bucket:'0.95~1.00',count:553},
+    ],
+  },
+  lowConfidence: {
+    total_low_confidence: 444,
+    samples: [
+      { newsID:'2024-0412-001', title:'금리 동결 결정…시장 반응 엇갈려', sentiment:'neutral', sentiment_score:0.512, published_at:'2024-04-12', scopeID:'20240412-0031' },
+      { newsID:'2024-0413-047', title:'반도체 수출 증가세, 하지만 중국 수요 불확실', sentiment:'positive', sentiment_score:0.531, published_at:'2024-04-13', scopeID:'20240413-0008' },
+      { newsID:'2024-0414-022', title:'주요 기업 실적발표 앞두고 관망세 지속', sentiment:'neutral', sentiment_score:0.539, published_at:'2024-04-14', scopeID:'20240414-0015' },
+      { newsID:'2024-0415-088', title:'환율 변동 속 수출기업 희비 엇갈려', sentiment:'negative', sentiment_score:0.502, published_at:'2024-04-15', scopeID:'20240415-0022' },
+      { newsID:'2024-0416-033', title:'부동산 PF 리스크 우려…금융권 선제 대응 나서', sentiment:'negative', sentiment_score:0.517, published_at:'2024-04-16', scopeID:'20240416-0007' },
+    ],
+  },
+  evaluate: {
+    n_samples:120, accuracy:0.8167,
+    macro_avg:    { precision:0.8143, recall:0.8122, f1:0.8120 },
+    weighted_avg: { precision:0.8201, recall:0.8167, f1:0.8172 },
+    per_class: {
+      positive: { precision:0.874, recall:0.853, f1:0.863, support:47 },
+      negative: { precision:0.812, recall:0.838, f1:0.825, support:52 },
+      neutral:  { precision:0.761, recall:0.745, f1:0.753, support:21 },
+    },
+    confusion_matrix: {
+      positive:{ positive:40, negative:4,  neutral:3  },
+      negative:{ positive:5,  negative:44, neutral:3  },
+      neutral: { positive:2,  negative:3,  neutral:16 },
+    },
+    misclassified_samples: [
+      { title:'금리 동결에도 증시 하락...투자심리 위축', true:'negative', db_pred:'neutral', db_score:0.571 },
+      { title:'삼성전자, 깜짝 실적에도 주가 하락 마감', true:'negative', db_pred:'positive', db_score:0.612 },
+      { title:'정부 추경 발표…경기 부양 효과는 미지수', true:'neutral',  db_pred:'positive', db_score:0.598 },
+    ],
+  },
+  correctionList: {
+    total:38, page:1, page_size:20,
+    items: [
+      { newsID:'2024-0412-001', title:'금리 동결 결정…시장 반응 엇갈려', model_sentiment:'neutral', model_score:0.512, published_at:'2024-04-12', keywords:'금리,동결,시장', corrected_sentiment:null, corrected_by:null, corrected_at:null },
+      { newsID:'2024-0413-047', title:'반도체 수출 증가세, 하지만 중국 수요 불확실', model_sentiment:'positive', model_score:0.531, published_at:'2024-04-13', keywords:'반도체,수출,중국', corrected_sentiment:'neutral', corrected_by:'admin', corrected_at:'2024-04-14 09:21' },
+      { newsID:'2024-0414-022', title:'주요 기업 실적발표 앞두고 관망세 지속', model_sentiment:'neutral', model_score:0.539, published_at:'2024-04-14', keywords:'실적,발표,관망', corrected_sentiment:null, corrected_by:null, corrected_at:null },
+      { newsID:'2024-0415-088', title:'환율 변동 속 수출기업 희비 엇갈려', model_sentiment:'negative', model_score:0.502, published_at:'2024-04-15', keywords:'환율,수출,기업', corrected_sentiment:null, corrected_by:null, corrected_at:null },
+      { newsID:'2024-0416-033', title:'부동산 PF 리스크 우려…금융권 선제 대응 나서', model_sentiment:'negative', model_score:0.517, published_at:'2024-04-16', keywords:'부동산,PF,금융권', corrected_sentiment:null, corrected_by:null, corrected_at:null },
+    ],
+  },
+  correctionDetail: {
+    newsID:'2024-0412-001', title:'금리 동결 결정…시장 반응 엇갈려',
+    content:'한국은행 금융통화위원회는 이번 달 기준금리를 현 수준인 3.5%로 동결하기로 결정했다. 이번 결정은 시장 예상과 일치했지만, 향후 금리 방향에 대한 불확실성은 여전히 남아 있다. 일부 전문가들은 하반기 인하 가능성을 열어두고 있는 반면, 물가 압력이 완전히 해소되지 않아 동결 기조가 이어질 수 있다는 전망도 있다.',
+    sentiment:'neutral', sentiment_score:0.512,
+    keywords:'금리,동결,시장', published_at:'2024-04-12', scopeID:'20240412-0031',
+    correction_history:[],
+  },
+  finetuneStatus: {
+    pending_corrections:127, finetune_threshold:500, remaining:373,
+    history:[
+      { id:3, trigger_type:'manual', status:'done',    correction_count:312, base_model:'monologg/koelectra-base-finetuned-sentiment', output_model:'models/koelectra-finetuned-20240401_020000', train_accuracy:0.891, error_message:null, started_at:'2024-04-01 02:00', finished_at:'2024-04-01 02:43' },
+      { id:2, trigger_type:'auto',   status:'done',    correction_count:507, base_model:'monologg/koelectra-base-finetuned-sentiment', output_model:'models/koelectra-finetuned-20240315_020000', train_accuracy:0.872, error_message:null, started_at:'2024-03-15 02:00', finished_at:'2024-03-15 02:51' },
+      { id:1, trigger_type:'manual', status:'failed',  correction_count:45,  base_model:'monologg/koelectra-base-finetuned-sentiment', output_model:null, train_accuracy:null, error_message:'CUDA out of memory', started_at:'2024-03-01 14:30', finished_at:'2024-03-01 14:32' },
+    ],
+  },
+};
+
+// DEV MODE용 apiFetch 인터셉터
+async function apiFetch(path, opts={}) {
+  if (DEV_MODE) return devFetch(path, opts);
+  const res = await fetch(apiBase() + path, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    const msg = typeof err.detail === 'string' ? err.detail
+              : Array.isArray(err.detail)       ? err.detail.map(e=>e.msg||JSON.stringify(e)).join(', ')
+              : err.detail                      ? JSON.stringify(err.detail)
+              : res.statusText;
+    throw new Error(`${res.status} ${msg}`);
+  }
+  return res.json();
+}
+
+// 더미 데이터 라우팅
+function devFetch(path, opts={}) {
+  return new Promise(resolve => setTimeout(() => {
+    if (path.includes('/eval/sentiment/confidence') && !path.includes('low-confidence'))     return resolve(DUMMY.confidence);
+    if (path.includes('/eval/sentiment/low-confidence')) return resolve(DUMMY.lowConfidence);
+    if (path.includes('/eval/sentiment/evaluate'))       return resolve(DUMMY.evaluate);
+    if (path.includes('/admin/corrections/finetune/status')) return resolve(DUMMY.finetuneStatus);
+    if (path.includes('/admin/corrections/finetune') && opts.method==='POST')
+      return resolve({ message:'[DEV] fine-tuning 시작됨 (더미)', pending:127 });
+    if (path.match(/\/admin\/corrections\/news\/[^/]+$/)) return resolve(DUMMY.correctionDetail);
+    if (path.includes('/admin/corrections/news'))        return resolve(DUMMY.correctionList);
+    if (path.includes('/admin/corrections') && opts.method==='POST')
+      return resolve({ correction_id:99, newsID:'dummy', original:'neutral', corrected:'negative' });
+    resolve({});
+  }, 400));
+}
+
+function apiBase() { return API_BASE_URL; }
+
+// ── 감성 정정 CSV 추출 ──────────────────────────────
+function exportCorrectionsCsv() {
+  const mode           = document.getElementById('corr-mode').value;
+  const sentiment      = document.getElementById('corr-sentiment').value;
+  const excludeTrained = document.getElementById('corr-exclude-trained').checked;
+  const threshold      = 0.55;
+  const dateFrom       = document.getElementById('corr-date-from').value;
+  const dateTo         = document.getElementById('corr-date-to').value;
+
+  const params = new URLSearchParams({ mode, threshold, exclude_trained: excludeTrained });
+  if (sentiment) params.set('sentiment', sentiment);
+  if (dateFrom)  params.set('date_from', dateFrom);
+  if (dateTo)    params.set('date_to', dateTo);
+
+  const btn = document.getElementById('corr-export');
+  btn.disabled    = true;
+  btn.textContent = '⏳ 추출 중...';
+
+  const a = document.createElement('a');
+  a.href  = `${apiBase()}/admin/corrections/export?${params.toString()}`;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  setTimeout(() => {
+    btn.disabled    = false;
+    btn.textContent = '📥 CSV 추출';
+  }, 1500);
+}
+
+// ── Gemini CSV 일괄 업로드 ──────────────────────────
+document.addEventListener('click', function(e) {
+  if (e.target && e.target.id === 'bulk-upload-btn') {
+    document.getElementById('bulk-upload-input').click();
+  }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  const bulkInput = document.getElementById('bulk-upload-input');
+  if (!bulkInput) return;
+  bulkInput.onchange = function() {
+    const file = this.files[0];
+    if (!file) return;
+    const resultEl = document.getElementById('bulk-upload-result');
+    resultEl.textContent = '업로드 중...';
+    resultEl.style.color = 'var(--text3)';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch(apiBase() + '/admin/corrections/upload?corrected_by=gemini&update_es=true', {
+      method: 'POST',
+      body: formData,
+    })
+    .then(r => r.json())
+    .then(d => {
+      if (d.detail) {
+        resultEl.textContent = '오류: ' + d.detail;
+        resultEl.style.color = 'var(--red)';
+      } else {
+        resultEl.textContent = `완료: ${d.inserted}건 반영 / ${d.skipped}건 스킵`;
+        resultEl.style.color = 'var(--green)';
+      }
+      this.value = '';
+    })
+    .catch(err => {
+      resultEl.textContent = '오류: ' + err.message;
+      resultEl.style.color = 'var(--red)';
+    });
+  };
+});
+
+// ── 샘플 CSV 다운로드 버튼 ──────────────────────────
+document.addEventListener('click', function(e) {
+  if (e.target && e.target.id === 'download-sample-csv') {
+    downloadSampleCsv();
+  }
+});
+
+// ── 감성 정정 이벤트 위임 (DOM 상시 존재 요소에 부착) ──
+document.addEventListener('click', function(e) {
+  const corrBtn   = e.target.closest('.corr-btn');
+  const detailBtn = e.target.closest('.detail-btn');
+  if (corrBtn && window._corrItems) {
+    const n = window._corrItems[parseInt(corrBtn.dataset.idx)];
+    if (n) openModal(n.newsID, n.title, n.model_sentiment, n.model_score||0, corrBtn.dataset.target);
+  } else if (detailBtn && window._corrItems) {
+    const n = window._corrItems[parseInt(detailBtn.dataset.idx)];
+    if (n) openDetailModal(n.newsID);
+  }
+});
+
+// ── 샘플 CSV 다운로드 ────────────────────────────────
+function downloadSampleCsv() {
+  const rows = [
+    'newsID,title,true_sentiment',
+    'NAVER_119_0003086619,무뎌진 중동전쟁 우려…4월 개미·외국인 투자법 어떻게 갈렸나,positive',
+    'NAVER_082_0001378751,[단독]삼성바이오 계약직 10만원짜리 명절 선물 차별에 울었다…영업이익 2조 기업의 민낯,negative',
+    'NAVER_437_0000489712,여전히 로비에만 혈안?…쿠팡 금감원 전관 영입하려다 제동,negative',
+    'NAVER_138_0002226647,재활 넘어 꿈 키운 10년…넥슨 어린이 의료 인프라에 656억원 후원,positive',
+    'NAVER_421_0008922971,공무원·교원도 쉰다…63년 만에 돌아온 노동절 첫 공휴일,neutral',
+  ];
+  const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'sentiment_eval_sample.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── 탭 전환 ──────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    const tab = btn.dataset.tab;
+    if (tab === 'samples'    && !samplesLoaded)    loadSamples();
+    if (tab === 'correction' && !correctionLoaded) { show('corr-hint'); }
+    if (tab === 'finetune'   && !finetuneLoaded)   loadFinetune();
+    if (tab === 'stopwords') loadStopwords();
+    if (tab === 'reprocess' && !rpCurrentArticle) { hide('rp-result'); show('rp-empty'); }
+  });
+});
+
+// ══════════════════════════════════════════════════════
+// 패널 1: Confidence 분포
+// ══════════════════════════════════════════════════════
+let histChartInstance = null;
+
+async function loadConfidence(dateFrom, dateTo) {
+  hide('conf-error'); hide('conf-content'); show('conf-loading');
+  try {
+    let url = '/eval/sentiment/confidence';
+    const params = [];
+    if (dateFrom) params.push(`date_from=${encodeURIComponent(dateFrom)}`);
+    if (dateTo)   params.push(`date_to=${encodeURIComponent(dateTo)}`);
+    if (params.length) url += '?' + params.join('&');
+
+    const d = await apiFetch(url);
+
+    // 날짜 레이블 업데이트
+    const label = (d.date_from || d.date_to)
+      ? `${d.date_from || '처음'} ~ ${d.date_to || '현재'}`
+      : '전체 기간';
+    text('conf-date-label', label);
+
+    renderConfidence(d);
+    show('conf-content');
+  } catch(e) {
+    html('conf-error', '오류: ' + e.message); show('conf-error');
+  } finally { hide('conf-loading'); }
+}
+
+function applyConfidenceFilter() {
+  const from = document.getElementById('conf-date-from').value;
+  const to   = document.getElementById('conf-date-to').value;
+  if (from && to && from > to) {
+    alert('시작일이 종료일보다 늦을 수 없습니다.');
+    return;
+  }
+  loadConfidence(from || null, to || null);
+}
+
+function resetConfidenceFilter() {
+  document.getElementById('conf-date-from').value = '';
+  document.getElementById('conf-date-to').value   = '';
+  text('conf-date-label', '');
+  loadConfidence(null, null);
+}
+
+function renderConfidence(d) {
+  const total    = d.total_classified;
+  const highCnt  = d.by_sentiment.reduce((s,r) => s + r.high, 0);
+  const highRate = total ? highCnt / total : 0;
+
+  html('conf-metrics', `
+    <div class="metric-card"><div class="metric-label">전체 분류 건수</div><div class="metric-value">${total.toLocaleString()}</div><div class="metric-sub">news 테이블 기준</div></div>
+    <div class="metric-card"><div class="metric-label">평균 confidence</div><div class="metric-value ${scoreColor(d.avg_confidence)}">${d.avg_confidence.toFixed(3)}</div><div class="metric-sub">0.75 이상이면 양호</div></div>
+    <div class="metric-card"><div class="metric-label">낮은 확신도 비율</div><div class="metric-value ${rateColor(d.low_confidence_rate)}">${(d.low_confidence_rate*100).toFixed(1)}%</div><div class="metric-sub">&lt; ${d.low_conf_threshold} 기준</div></div>
+    <div class="metric-card"><div class="metric-label">고확신도 비율</div><div class="metric-value ${highRate>=0.7?'c-green':highRate>=0.5?'c-amber':'c-red'}">${(highRate*100).toFixed(1)}%</div><div class="metric-sub">&ge; 0.80 기준</div></div>
+  `);
+
+  html('sent-bars', d.by_sentiment.map(r => {
+    const tot = r.high + r.mid + r.low || 1;
+    return `<div class="bar-row">
+      <span class="bar-label">${r.sentiment}</span>
+      <div class="bar-track"><div class="bar-fill-wrap">
+        <div style="width:${(r.high/tot*100).toFixed(0)}%;background:#5bba4a"></div>
+        <div style="width:${(r.mid/tot*100).toFixed(0)}%;background:#f0a020"></div>
+        <div style="width:${(r.low/tot*100).toFixed(0)}%;background:#f05c5c"></div>
+      </div></div>
+      <span class="bar-val" style="color:${scoreHex(r.avg_score)}">${r.avg_score.toFixed(3)}</span>
+    </div>`;
+  }).join(''));
+
+  if (histChartInstance) { histChartInstance.destroy(); histChartInstance = null; }
+  const counts = d.histogram.map(h => h.count);
+  histChartInstance = new Chart(document.getElementById('histChart'), {
+    type: 'bar',
+    data: { labels: d.histogram.map(h=>h.bucket), datasets: [{ data: counts, backgroundColor: counts.map((_,i)=> i/counts.length<0.3?'#f05c5c':i/counts.length<0.6?'#f0a020':'#5bba4a'), borderRadius:3, borderSkipped:false }] },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{
+          ticks:{font:{size:9},autoSkip:false,maxRotation:40,color:'#555c6e'},
+          grid:{display:false},
+          border:{color:'#272b35'}
+        },
+        y:{
+          type:'logarithmic',
+          ticks:{font:{size:11},color:'#555c6e',maxTicksLimit:6,callback:v=>v===0?'0':v.toLocaleString()},
+          grid:{color:'#1a1d24'},
+          border:{color:'#272b35'}
+        }
+      }
+    }
+  });
+
+  html('conf-tbody', d.by_sentiment.map(r => {
+    const tot = r.count || 1;
+    return `<tr>
+      <td>${badge(r.sentiment)}</td>
+      <td>${r.count.toLocaleString()}</td>
+      <td class="${scoreColor(r.avg_score)}" style="font-weight:500">${r.avg_score.toFixed(3)}</td>
+      <td>${r.high.toLocaleString()} <span style="font-size:11px;color:var(--text3)">(${(r.high/tot*100).toFixed(0)}%)</span></td>
+      <td>${r.mid.toLocaleString()}  <span style="font-size:11px;color:var(--text3)">(${(r.mid/tot*100).toFixed(0)}%)</span></td>
+      <td class="${rateColor(r.low/tot)}">${r.low.toLocaleString()} <span style="font-size:11px;color:var(--text3)">(${(r.low/tot*100).toFixed(0)}%)</span></td>
+    </tr>`;
+  }).join(''));
+}
+
+// ══════════════════════════════════════════════════════
+// 패널 2: 낮은 확신도 샘플
+// ══════════════════════════════════════════════════════
+let samplesLoaded = false;
+let samplesAllData = [];
+let samplesPage    = 1;
+const SAMPLES_PAGE_SIZE = 100;
+
+async function loadSamples() {
+  hide('samples-error'); hide('samples-content'); show('samples-loading');
+  samplesLoaded = true;
+  const threshold = document.getElementById('thresh').value;
+  const sentiment = document.getElementById('sent-filter').value;
+  let url = `/eval/sentiment/low-confidence?threshold=${threshold}&limit=100&page=${samplesPage}`;
+  if (sentiment) url += `&sentiment=${sentiment}`;
+  try {
+    const d = await apiFetch(url);
+    renderSamplesPage(d);
+    show('samples-content');
+  } catch(e) {
+    samplesLoaded = false;
+    html('samples-error','오류: '+e.message); show('samples-error');
+  } finally { hide('samples-loading'); }
+}
+
+function renderSamplesPage(d) {
+  const total      = d.total_low_confidence || 0;
+  const pageSize   = 100;
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  const threshold  = document.getElementById('thresh').value;
+  const items      = d.samples || [];
+
+  text('samples-count', `총 ${total.toLocaleString()}건 (confidence < ${parseFloat(threshold).toFixed(2)}) — ${samplesPage}/${totalPages} 페이지`);
+
+  html('samples-list', items.length ? items.map(s => {
+    const score = s.sentiment_score ?? s.confidence ?? 0;
+    const pct = (score*100).toFixed(1);
+    const col = scoreHex(score);
+    return `<div class="card">
+      <div class="card-title">${s.title}</div>
+      <div class="card-meta">${badge(s.sentiment)}<span>newsID: ${s.newsID || s.article_id}</span>${s.published_at?`<span>${String(s.published_at).slice(0,10)}</span>`:''}</div>
+      <div class="score-bar-wrap">
+        <span style="font-size:11px;color:var(--text3);width:64px">confidence</span>
+        <div class="score-bar-outer"><div class="score-bar-inner" style="width:${pct}%;background:${col}"></div></div>
+        <span style="font-size:12px;font-weight:500;color:${col};width:40px">${score.toFixed(3)}</span>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty-msg">해당 조건의 기사가 없습니다.</div>');
+
+  // 페이지네이션 버튼
+  if (totalPages <= 1) { hide('samples-pagination'); return; }
+  show('samples-pagination');
+  let pages = '';
+  pages += `<button class="btn btn-sm" onclick="gotoSamplesPage(${samplesPage-1})" ${samplesPage<=1?'disabled':''}>이전</button>`;
+  const delta = 2;
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || (i >= samplesPage - delta && i <= samplesPage + delta)) {
+      pages += `<button class="btn btn-sm ${i===samplesPage?'btn-primary':''}" onclick="gotoSamplesPage(${i})">${i}</button>`;
+    } else if (i === samplesPage - delta - 1 || i === samplesPage + delta + 1) {
+      pages += `<span style="color:var(--text3);padding:0 4px">…</span>`;
+    }
+  }
+  pages += `<button class="btn btn-sm" onclick="gotoSamplesPage(${samplesPage+1})" ${samplesPage>=totalPages?'disabled':''}>다음</button>`;
+  html('samples-pagination', pages);
+}
+
+function gotoSamplesPage(p) {
+  if (p < 1) return;
+  samplesPage = p;
+  samplesLoaded = false;
+  loadSamples();
+  document.getElementById('panel-samples').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+document.getElementById('thresh').addEventListener('input', function() {
+  document.getElementById('thresh-val').textContent = parseFloat(this.value).toFixed(2);
+});
+document.getElementById('thresh').addEventListener('change', () => { samplesPage=1; samplesLoaded=false; loadSamples(); });
+document.getElementById('samples-refresh').addEventListener('click', () => { samplesPage=1; samplesLoaded=false; loadSamples(); });
+
+// ══════════════════════════════════════════════════════
+// 패널 3: 정답 레이블 평가
+// ══════════════════════════════════════════════════════
+let csvFile = null;
+const uploadZone = document.getElementById('upload-zone');
+const csvInput   = document.getElementById('csv-input');
+
+uploadZone.addEventListener('click', () => csvInput.click());
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f && f.name.endsWith('.csv')) setFile(f);
+});
+csvInput.addEventListener('change', e => { if (e.target.files[0]) setFile(e.target.files[0]); });
+
+function setFile(f) {
+  csvFile = f;
+  hide('eval-result'); hide('eval-error');
+  uploadZone.innerHTML = `<div class="file-name">${f.name}</div><div class="upload-sub">${(f.size/1024).toFixed(1)} KB — 다른 파일로 변경하려면 클릭</div>`;
+  show('eval-options');
+}
+
+document.getElementById('eval-run').addEventListener('click', async () => {
+  if (!csvFile) return;
+  hide('eval-result'); hide('eval-error'); show('eval-loading');
+  document.getElementById('eval-run').disabled = true;
+  const kwBoost = document.getElementById('kw-boost').checked;
+  const form = new FormData(); form.append('file', csvFile);
+  try {
+    const res = await fetch(`${apiBase()}/eval/sentiment/evaluate?use_keyword_boost=${kwBoost}`, { method:'POST', body:form });
+    if (!res.ok) { const err = await res.json().catch(()=>({detail:res.statusText})); throw new Error(err.detail||res.statusText); }
+    renderEvalResult(await res.json());
+    show('eval-result');
+  } catch(e) {
+    html('eval-error','오류: '+e.message); show('eval-error');
+  } finally {
+    hide('eval-loading');
+    document.getElementById('eval-run').disabled = false;
+  }
+});
+
+function renderEvalResult(r) {
+  html('eval-metrics', `
+    <div class="metric-card"><div class="metric-label">accuracy</div><div class="metric-value ${scoreColor(r.accuracy)}">${(r.accuracy*100).toFixed(1)}%</div></div>
+    <div class="metric-card"><div class="metric-label">macro F1</div><div class="metric-value ${scoreColor(r.macro_avg.f1)}">${r.macro_avg.f1.toFixed(3)}</div></div>
+    <div class="metric-card"><div class="metric-label">weighted F1</div><div class="metric-value ${scoreColor(r.weighted_avg.f1)}">${r.weighted_avg.f1.toFixed(3)}</div></div>
+    <div class="metric-card"><div class="metric-label">샘플 수</div><div class="metric-value">${r.n_samples.toLocaleString()}</div></div>
+  `);
+  html('class-tbody', LABELS.map(l => {
+    const m = r.per_class[l]; if (!m) return '';
+    return `<tr><td>${badge(l)}</td><td>${m.precision.toFixed(3)}</td><td>${m.recall.toFixed(3)}</td><td class="${scoreColor(m.f1)}" style="font-weight:500">${m.f1.toFixed(3)}</td><td>${m.support}</td></tr>`;
+  }).join(''));
+  const cm = r.confusion_matrix;
+  const maxV = Math.max(...LABELS.flatMap(t=>LABELS.map(p=>cm[t]?.[p]??0)),1);
+  let cmHtml = '<div class="cm-grid"><div class="cm-header"></div>';
+  LABELS.forEach(l => { cmHtml += `<div class="cm-header" style="text-align:center">pred ${l.slice(0,3)}</div>`; });
+  LABELS.forEach(t => {
+    cmHtml += `<div class="cm-header">true ${t.slice(0,3)}</div>`;
+    LABELS.forEach(p => {
+      const v=cm[t]?.[p]??0, isTP=t===p, alpha=(0.1+0.7*v/maxV).toFixed(2);
+      const bg=isTP?`rgba(91,186,74,${alpha})`:v>0?`rgba(240,92,92,${alpha})`:'transparent';
+      cmHtml += `<div class="cm-cell" style="background:${bg};font-weight:${isTP?500:400}">${v}</div>`;
+    });
+  });
+  cmHtml += '</div>';
+  html('cm-container', cmHtml);
+  const mis = r.misclassified_samples||[];
+  html('mis-list', mis.length ? mis.map(s=>`<div class="card"><div class="card-title">${s.title}</div><div class="mis-meta"><span style="color:var(--text3)">정답:</span>${badge(s.true)}<span style="color:var(--text3);margin-left:6px">예측:</span>${badge(s.db_pred)}<span style="color:var(--text3);margin-left:6px">score: ${s.db_score?.toFixed(3)??'-'}</span></div></div>`).join('') : '<div class="empty-msg">오분류 샘플 없음</div>');
+}
+
+// ══════════════════════════════════════════════════════
+// 패널 4: 감성 정정
+// ══════════════════════════════════════════════════════
+let correctionLoaded = false;
+let corrCurrentPage  = 1;
+let corrTotalPages   = 1;
+let modalNewsID      = null;
+let modalTargetSent  = null;
+
+function corrModeChange() {
+  const mode = document.getElementById('corr-mode').value;
+  const searchEl = document.getElementById('corr-search');
+  mode === 'search' ? show('corr-search') : hide('corr-search');
+}
+
+async function loadCorrection(page=1) {
+  correctionLoaded = true;
+  corrCurrentPage  = page;
+  hide('corr-error'); hide('corr-content'); hide('corr-hint'); show('corr-loading');
+
+  const mode      = document.getElementById('corr-mode').value;
+  const sentiment = document.getElementById('corr-sentiment').value;
+  const pageSize  = document.getElementById('corr-page-size').value;
+  const query     = document.getElementById('corr-search').value.trim();
+  const excludeTrained = document.getElementById('corr-exclude-trained').checked;
+  const dateFrom  = document.getElementById('corr-date-from').value;
+  const dateTo    = document.getElementById('corr-date-to').value;
+
+  let url = `/admin/corrections/news?mode=${mode}&page=${page}&page_size=${pageSize}&exclude_trained=${excludeTrained}`;
+  if (sentiment) url += `&sentiment=${sentiment}`;
+  if (mode === 'search' && query) url += `&query=${encodeURIComponent(query)}`;
+  if (dateFrom) url += `&date_from=${encodeURIComponent(dateFrom)}`;
+  if (dateTo)   url += `&date_to=${encodeURIComponent(dateTo)}`;
+
+  try {
+    const d = await apiFetch(url);
+    corrTotalPages = Math.ceil(d.total / pageSize) || 1;
+    renderCorrectionList(d);
+    show('corr-content');
+  } catch(e) {
+    html('corr-error','오류: '+e.message); show('corr-error');
+  } finally { hide('corr-loading'); }
+}
+
+function renderCorrectionList(d) {
+  hide('corr-hint');
+  text('corr-count', `총 ${d.total.toLocaleString()}건 — ${d.page}/${corrTotalPages} 페이지`);
+
+  if (!d.items.length) {
+    html('corr-list', '<div class="empty-msg">조회된 뉴스가 없습니다.</div>');
+    html('corr-pagination', '');
+    return;
+  }
+
+  // 데이터를 전역 임시 저장 후 data-idx로 참조 (특수문자 이슈 방지)
+  window._corrItems = d.items;
+
+  const cardsHtml = d.items.map((n, idx) => {
+    const isCorrected = !!n.corrected_sentiment;
+    const scoreCol = scoreHex(n.model_score || 0);
+    const pct = ((n.model_score||0)*100).toFixed(1);
+    const btns = LABELS.filter(l => l !== n.model_sentiment).map(l =>
+      `<button class="btn btn-sm corr-btn" data-idx="${idx}" data-target="${l}">${SENT_LABEL[l]}(${l})로 정정</button>`
+    ).join('');
+    return `<div class="card ${isCorrected?'corrected':''}">
+      <div class="card-title">${n.title}</div>
+      <div class="card-meta">
+        ${badge(n.model_sentiment)}
+        ${isCorrected ? `<span style="font-size:11px;color:var(--green)">✓ 정정됨 → ${badge(n.corrected_sentiment)}</span>` : ''}
+        <span style="color:var(--text3)">${n.published_at||''}</span>
+        ${n.keywords ? `<span style="color:var(--text3)">${n.keywords}</span>` : ''}
+      </div>
+      <div class="score-bar-wrap" style="margin-bottom:8px;">
+        <span style="font-size:11px;color:var(--text3);width:64px">confidence</span>
+        <div class="score-bar-outer"><div class="score-bar-inner" style="width:${pct}%;background:${scoreCol}"></div></div>
+        <span style="font-size:12px;font-weight:500;color:${scoreCol};width:40px">${(n.model_score||0).toFixed(3)}</span>
+      </div>
+      <div class="correct-btns">
+        ${btns}
+        <button class="btn btn-sm detail-btn" data-idx="${idx}" style="margin-left:auto;color:var(--text3)">본문 보기</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  html('corr-list', cardsHtml);
+
+  // 페이지네이션
+  let pages = '';
+  if (corrTotalPages > 1) {
+    pages += `<button class="btn btn-sm" onclick="loadCorrection(${corrCurrentPage-1})" ${corrCurrentPage<=1?'disabled':''}>이전</button>`;
+    pages += `<span class="page-info">${corrCurrentPage} / ${corrTotalPages}</span>`;
+    pages += `<button class="btn btn-sm" onclick="loadCorrection(${corrCurrentPage+1})" ${corrCurrentPage>=corrTotalPages?'disabled':''}>다음</button>`;
+  }
+  html('corr-pagination', pages);
+}
+
+// ── 정정 모달 ─────────────────────────────────────────
+function openModal(newsID, title, currentSent, score, targetSent) {
+  modalNewsID     = newsID;
+  modalTargetSent = targetSent;
+
+  text('modal-title', '감성 정정');
+  text('modal-news-title', title);
+  html('modal-current-sent', badge(currentSent));
+  text('modal-score', score.toFixed(3));
+  document.getElementById('modal-news-content').textContent = '본문을 불러오는 중...';
+  document.getElementById('modal-memo').value = '';
+
+  // 정정 대상 버튼
+  html('modal-sent-btns', LABELS.filter(l => l !== currentSent).map(l =>
+    `<button class="btn btn-sm ${l===targetSent?'btn-primary':''}" onclick="selectSent('${l}',this)">${SENT_LABEL[l]} (${l})</button>`
+  ).join(''));
+
+  document.getElementById('corr-modal').classList.add('open');
+
+  // 본문 비동기 로드
+  apiFetch(`/admin/corrections/news/${newsID}`)
+    .then(d => {
+      const preview = d.content ? d.content.slice(0, 400) + (d.content.length > 400 ? '...' : '') : '본문 없음';
+      document.getElementById('modal-news-content').textContent = preview;
+    })
+    .catch(() => { document.getElementById('modal-news-content').textContent = '본문 로드 실패'; });
+}
+
+async function openDetailModal(newsID) {
+  try {
+    const d = await apiFetch(`/admin/corrections/news/${newsID}`);
+    openModal(newsID, d.title, d.sentiment, d.sentiment_score||0, LABELS.find(l=>l!==d.sentiment));
+  } catch(e) { toast('본문 로드 실패: ' + e.message); }
+}
+
+function selectSent(sent, btn) {
+  modalTargetSent = sent;
+  document.querySelectorAll('#modal-sent-btns .btn').forEach(b => b.classList.remove('btn-primary'));
+  btn.classList.add('btn-primary');
+}
+
+function closeModal() {
+  document.getElementById('corr-modal').classList.remove('open');
+  modalNewsID = null; modalTargetSent = null;
+}
+
+async function submitCorrection() {
+  if (!modalNewsID || !modalTargetSent) { toast('정정할 감성을 선택해주세요.'); return; }
+
+  const memo        = document.getElementById('modal-memo').value.trim();
+  const correctedBy = document.getElementById('modal-corrected-by').value.trim() || 'admin';
+  const submitBtn   = document.getElementById('modal-submit');
+  submitBtn.disabled = true;
+
+  try {
+    await apiFetch('/admin/corrections', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        newsID:              modalNewsID,
+        corrected_sentiment: modalTargetSent,
+        corrected_by:        correctedBy,
+        memo:                memo || null,
+      }),
+    });
+    toast(`정정 완료: ${modalTargetSent}`);
+    closeModal();
+    loadCorrection(corrCurrentPage);  // 목록 새로고침
+  } catch(e) {
+    toast('오류: ' + e.message);
+  } finally {
+    submitBtn.disabled = false;
+  }
+}
+
+// 모달 외부 클릭 시 닫기
+document.getElementById('corr-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ══════════════════════════════════════════════════════
+// 패널 6: 불용어 관리
+// ══════════════════════════════════════════════════════
+let swAllData = [];
+
+async function loadStopwords() {
+  show('sw-loading'); hide('sw-error'); hide('sw-content');
+  try {
+    const d = await apiFetch('/admin/stopwords');
+    swAllData = d.stopwords || [];
+    renderStopwords(swAllData);
+    show('sw-content');
+  } catch(e) {
+    html('sw-error', '오류: ' + e.message + ' — API 엔드포인트를 확인해주세요.');
+    show('sw-error');
+    // API 없어도 빈 목록 UI는 표시
+    swAllData = [];
+    renderStopwords([]);
+    show('sw-content');
+  } finally { hide('sw-loading'); }
+}
+
+function renderStopwords(data) {
+  text('sw-count', '총 ' + data.length + '개');
+  if (!data.length) { html('sw-tbody', ''); show('sw-empty'); return; }
+  hide('sw-empty');
+  html('sw-tbody', data.map(function(item) {
+    return '<tr>' +
+      '<td style="font-weight:500;color:var(--text)">'  + escHtml(item.word)           + '</td>' +
+      '<td style="color:var(--text2)">'                 + escHtml(item.reason || '-')  + '</td>' +
+      '<td style="color:var(--text3)">'                 + (item.added_at ? item.added_at.slice(0,10) : '-') + '</td>' +
+      '<td style="text-align:center;">' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteStopword(\'' + escHtml(item.word) + '\')">삭제</button>' +
+      '</td></tr>';
+  }).join(''));
+}
+
+function filterStopwords() {
+  const q = document.getElementById('sw-search-input').value.trim().toLowerCase();
+  if (!q) { renderStopwords(swAllData); return; }
+  renderStopwords(swAllData.filter(function(item) {
+    return item.word.toLowerCase().includes(q) || (item.reason||'').toLowerCase().includes(q);
+  }));
+}
+
+async function addStopword() {
+  const word   = document.getElementById('sw-word-input').value.trim();
+  const reason = document.getElementById('sw-reason-input').value.trim();
+  if (!word) { toast('단어를 입력해주세요.'); return; }
+  try {
+    await apiFetch('/admin/stopwords', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ word: word, reason: reason || null }),
+    });
+    document.getElementById('sw-word-input').value   = '';
+    document.getElementById('sw-reason-input').value = '';
+    html('sw-add-msg', '✓ "' + escHtml(word) + '" 등록 완료');
+    setTimeout(function() { html('sw-add-msg', ''); }, 3000);
+
+    // 목록 깜빡임 없이 즉시 반영: swAllData 앞에 추가 후 바로 렌더링
+    const now = new Date().toISOString().slice(0,10);
+    swAllData.unshift({ word: word, reason: reason || null, added_at: now });
+    renderStopwords(swAllData);
+    show('sw-content');
+  } catch(e) { toast('오류: ' + e.message); }
+}
+
+async function deleteStopword(word) {
+  if (!confirm('"' + word + '" 을(를) 불용어에서 삭제할까요?')) return;
+  try {
+    await apiFetch('/admin/stopwords/' + encodeURIComponent(word), { method: 'DELETE' });
+    toast('"' + word + '" 삭제 완료');
+    loadStopwords();
+  } catch(e) { toast('오류: ' + e.message); }
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════════
+// 패널 5: Fine-tuning
+// ══════════════════════════════════════════════════════
+let finetuneLoaded = false;
+
+async function loadFinetune() {
+  finetuneLoaded = true;
+  hide('ft-error'); hide('ft-content'); show('ft-loading');
+  try {
+    const d = await apiFetch('/admin/corrections/finetune/status');
+    renderFinetune(d);
+    show('ft-content');
+  } catch(e) {
+    finetuneLoaded = false;
+    html('ft-error','오류: '+e.message); show('ft-error');
+  } finally { hide('ft-loading'); }
+}
+
+let _ftElapsedTimer = null;
+let _ftAutoRefreshTimer = null;
+let _ftAutoRefreshSec = 30;
+
+function _startFtTimers(startedAt) {
+  // 경과 시간 타이머
+  if (_ftElapsedTimer) clearInterval(_ftElapsedTimer);
+  _ftElapsedTimer = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - new Date(startedAt)) / 1000);
+    const h = Math.floor(elapsed / 3600);
+    const m = Math.floor((elapsed % 3600) / 60);
+    const s = elapsed % 60;
+    text('ft-mon-elapsed', `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`);
+  }, 1000);
+
+  // 30초 자동 새로고침 카운트다운
+  if (_ftAutoRefreshTimer) clearInterval(_ftAutoRefreshTimer);
+  _ftAutoRefreshSec = 30;
+  _ftAutoRefreshTimer = setInterval(() => {
+    _ftAutoRefreshSec--;
+    text('ft-auto-refresh-label', `${_ftAutoRefreshSec}초 후 새로고침`);
+    if (_ftAutoRefreshSec <= 0) {
+      _ftAutoRefreshSec = 30;
+      finetuneLoaded = false;
+      loadFinetune();
+    }
+  }, 1000);
+}
+
+function _stopFtTimers() {
+  if (_ftElapsedTimer)      { clearInterval(_ftElapsedTimer);      _ftElapsedTimer = null; }
+  if (_ftAutoRefreshTimer)  { clearInterval(_ftAutoRefreshTimer);  _ftAutoRefreshTimer = null; }
+}
+
+function renderFinetune(d) {
+  const pct     = Math.min(100, (d.pending_corrections / d.finetune_threshold * 100)).toFixed(0);
+  const running = d.history.some(h => h.status === 'running');
+
+  html('ft-metrics', `
+    <div class="metric-card"><div class="metric-label">미사용 정정 건수</div><div class="metric-value c-blue">${d.pending_corrections.toLocaleString()}</div><div class="metric-sub">fine-tuning 대기 중</div></div>
+    <div class="metric-card"><div class="metric-label">자동 트리거 기준</div><div class="metric-value">${d.finetune_threshold.toLocaleString()}</div><div class="metric-sub">건 누적 시 자동 실행</div></div>
+    <div class="metric-card"><div class="metric-label">남은 건수</div><div class="metric-value ${d.remaining===0?'c-green':'c-amber'}">${d.remaining.toLocaleString()}</div><div class="metric-sub">자동 실행까지</div></div>
+    <div class="metric-card"><div class="metric-label">총 실행 횟수</div><div class="metric-value">${d.history.length}</div><div class="metric-sub">fine-tuning 이력</div></div>
+  `);
+
+  text('ft-progress-label', `${d.pending_corrections} / ${d.finetune_threshold}건`);
+  text('ft-progress-pct', pct + '%');
+  document.getElementById('ft-progress-bar').style.width = pct + '%';
+  document.getElementById('ft-progress-bar').style.background = pct >= 100 ? '#5bba4a' : '#f0a020';
+  text('ft-progress-sub', pct >= 100
+    ? '자동 트리거 조건 충족 — 다음 스케줄(1시간 간격)에 자동 실행됩니다.'
+    : `자동 실행까지 ${d.remaining}건 더 필요합니다. (1시간마다 체크)`);
+
+  const runBtn = document.getElementById('ft-run-btn');
+  if (running) {
+    const runningJob = d.history.find(h => h.status === 'running');
+    document.getElementById('ft-running-box').style.display = 'block';
+    text('ft-mon-count', (runningJob?.correction_count || 0).toLocaleString() + '건');
+    text('ft-mon-started', (runningJob?.started_at || '-').slice(0,19).replace('T',' '));
+    _startFtTimers(runningJob?.started_at);
+    runBtn.disabled = true;
+    text('ft-run-msg', '현재 fine-tuning 실행 중...');
+  } else {
+    hide('ft-running-box');
+    _stopFtTimers();
+    if (d.pending_corrections === 0) {
+      runBtn.disabled = true;
+      text('ft-run-msg', '정정 데이터가 없어 실행할 수 없습니다.');
+    } else {
+      runBtn.disabled = false;
+      text('ft-run-msg', '');
+    }
+  }
+
+  const STATUS_BADGE = {
+    pending: '<span class="badge badge-amber">대기</span>',
+    running: '<span class="badge badge-blue">실행 중</span>',
+    done:    '<span class="badge badge-pos">완료</span>',
+    failed:  '<span class="badge badge-neg">실패</span>',
+  };
+  const TRIGGER_BADGE = {
+    auto:   '<span class="badge badge-amber">자동</span>',
+    manual: '<span class="badge badge-blue">수동</span>',
+  };
+
+  html('ft-history-tbody', d.history.length ? d.history.map(h => `
+    <tr>
+      <td style="color:var(--text3)">#${h.id}</td>
+      <td>${TRIGGER_BADGE[h.trigger_type]||h.trigger_type}</td>
+      <td>${STATUS_BADGE[h.status]||h.status}</td>
+      <td>${h.correction_count}건</td>
+      <td>${h.train_accuracy != null ? `<span class="${scoreColor(h.train_accuracy)}" style="font-weight:500">${(h.train_accuracy*100).toFixed(1)}%</span>` : '-'}</td>
+      <td style="color:var(--text2)">${h.started_at||'-'}</td>
+      <td style="color:var(--text2)">${h.finished_at||'-'}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:1.5rem">실행 이력 없음</td></tr>');
+}
+
+async function triggerFinetune() {
+  const btn = document.getElementById('ft-run-btn');
+  btn.disabled = true;
+  text('ft-run-msg', '요청 중...');
+  try {
+    const d = await apiFetch('/admin/corrections/finetune', { method:'POST' });
+    toast(d.message || 'fine-tuning 시작됨');
+    text('ft-run-msg', 'fine-tuning 실행 중...');
+    // POST 직후 renderFinetune이 버튼을 되살리지 못하도록
+    // running 상태가 확인될 때까지 폴링하며 버튼을 직접 잠근다
+    _pollFinetuneRunning();
+  } catch(e) {
+    toast('오류: ' + e.message);
+    btn.disabled = false;
+    text('ft-run-msg', '');
+  }
+}
+
+async function _pollFinetuneRunning() {
+  const btn      = document.getElementById('ft-run-btn');
+  const MAX_WAIT = 30000;  // 최대 30초 대기
+  const INTERVAL = 2000;   // 2초마다 폴링
+  const started  = Date.now();
+
+  async function poll() {
+    try {
+      const d = await apiFetch('/admin/corrections/finetune/status');
+      const running = d.history.some(h => h.status === 'running');
+
+      if (running) {
+        // running 확인 → renderFinetune에 위임
+        renderFinetune(d);
+        show('ft-content');
+        return;
+      }
+
+      if (Date.now() - started >= MAX_WAIT) {
+        // 타임아웃: 더 이상 기다리지 않고 정상 렌더
+        renderFinetune(d);
+        show('ft-content');
+        return;
+      }
+
+      // 아직 running 아님 → 버튼 잠근 채 재폴링
+      btn.disabled = true;
+      text('ft-run-msg', 'fine-tuning 실행 중...');
+      setTimeout(poll, INTERVAL);
+    } catch(e) {
+      // 폴링 실패 시에도 버튼 복원
+      btn.disabled = false;
+      text('ft-run-msg', '상태 조회 실패: ' + e.message);
+    }
+  }
+
+  setTimeout(poll, INTERVAL);
+}
+
+// ══════════════════════════════════════════════════════
+// 패널 7: 아티클 재처리
+// ══════════════════════════════════════════════════════
+
+let rpCurrentArticle = null;  // 조회된 article 원본 저장
+
+function rpSentimentBadge(s) {
+  if (!s) return '<span style="color:var(--text3)">—</span>';
+  return badge(s);
+}
+
+function rpKeywordsHtml(kw) {
+  if (!kw || (Array.isArray(kw) && kw.length === 0) || kw === '') {
+    return '<span style="color:var(--text3)">—</span>';
+  }
+  const list = Array.isArray(kw) ? kw : String(kw).split(',').map(s => s.trim()).filter(Boolean);
+  return list.map(k =>
+    `<span class="badge badge-blue" style="margin-right:4px;">${escHtml(k)}</span>`
+  ).join('');
+}
+
+function rpArticleInfoHtml(a) {
+  return `
+    <table style="width:100%;font-size:13px;">
+      <colgroup><col style="width:120px"><col></colgroup>
+      <tbody>
+        <tr>
+          <td style="color:var(--text3);padding:5px 8px;white-space:nowrap;">Article ID</td>
+          <td style="padding:5px 8px;font-weight:500;color:var(--text)">${escHtml(a.article_id || '—')}
+            ${a.is_disabled
+              ? `<span class="badge badge-neg" style="margin-left:8px;font-size:11px;">삭제됨</span>`
+              : ''}
+          </td>
+        </tr>
+        <tr>
+          <td style="color:var(--text3);padding:5px 8px;">제목</td>
+          <td style="padding:5px 8px;color:var(--text);line-height:1.5;">${escHtml(a.title || '—')}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text3);padding:5px 8px;">언론사</td>
+          <td style="padding:5px 8px;color:var(--text2)">${escHtml(a.press || '—')}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text3);padding:5px 8px;">발행일</td>
+          <td style="padding:5px 8px;color:var(--text2)">${a.published_at ? String(a.published_at).slice(0,10) : '—'}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text3);padding:5px 8px;">scopeID</td>
+          <td style="padding:5px 8px;color:var(--text2)">${escHtml(a.scopeID || '—')}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text3);padding:5px 8px;border-top:1px solid var(--border);">감성 분류</td>
+          <td style="padding:5px 8px;border-top:1px solid var(--border);">
+            ${rpSentimentBadge(a.sentiment)}
+            ${a.sentiment_score != null
+              ? `<span style="font-size:12px;color:var(--text3);margin-left:6px;">${Number(a.sentiment_score).toFixed(4)}</span>`
+              : ''}
+          </td>
+        </tr>
+        <tr>
+          <td style="color:var(--text3);padding:5px 8px;">키워드</td>
+          <td style="padding:5px 8px;">${rpKeywordsHtml(a.keywords)}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text3);padding:5px 8px;">요약</td>
+          <td style="padding:5px 8px;color:var(--text2);line-height:1.6;">${escHtml(a.summary || '—')}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+async function searchArticle() {
+  const articleId = $('rp-article-id').value.trim();
+  if (!articleId) { toast('Article ID를 입력해주세요.'); return; }
+
+  hide('rp-search-error');
+  hide('rp-result');
+  hide('rp-after');
+  hide('rp-empty');
+  rpCurrentArticle = null;
+
+  const btn = $('rp-search-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '조회 중...'; }
+
+  try {
+    const data = await apiFetch(`/classify/article/search?article_id=${encodeURIComponent(articleId)}`);
+    rpCurrentArticle = data;
+
+    html('rp-article-info', rpArticleInfoHtml(data));
+    hide('rp-after');
+    text('rp-run-msg', '');
+    show('rp-result');
+
+    // 비활성화 버튼 상태 동기화
+    const disableBtn = $('rp-disable-btn');
+    if (data.is_disabled) {
+      disableBtn.disabled = true;
+      disableBtn.textContent = '삭제됨';
+    } else {
+      disableBtn.disabled = false;
+      disableBtn.textContent = '삭제';
+    }
+  } catch(e) {
+    html('rp-search-error', '조회 실패: ' + e.message);
+    show('rp-search-error');
+    show('rp-empty');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '조회'; }
+  }
+}
+
+async function runReprocess() {
+  if (!rpCurrentArticle) { toast('먼저 아티클을 조회해주세요.'); return; }
+
+  const targets = [];
+  if ($('rp-chk-sentiment').checked) targets.push('sentiment');
+  if ($('rp-chk-keywords').checked)  targets.push('keywords');
+  if ($('rp-chk-summary').checked)   targets.push('summary');
+
+  if (targets.length === 0) { toast('재처리할 항목을 하나 이상 선택해주세요.'); return; }
+
+  const runBtn = $('rp-run-btn');
+  runBtn.disabled = true;
+  text('rp-run-msg', '재처리 중... (모델 추론 포함, 다소 시간이 걸릴 수 있습니다)');
+  hide('rp-after');
+
+  try {
+    const articleId = rpCurrentArticle.article_id;
+    const data = await apiFetch(`/classify/article/${encodeURIComponent(articleId)}/reprocess`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ targets }),
+    });
+
+    // 처리 결과 배지
+    const resultHtml = Object.entries(data.results).map(([target, status]) => {
+      const ok = status === 'success';
+      const label = { sentiment: '감성 분류', keywords: '키워드', summary: '요약' }[target] || target;
+      return `<span class="badge ${ok ? 'badge-pos' : 'badge-neg'}" style="margin-right:6px;font-size:12px;">
+        ${label}: ${ok ? '✓ 완료' : '✗ 실패'}
+      </span>`;
+    }).join('');
+
+    html('rp-process-result', resultHtml);
+
+    // 갱신된 데이터
+    if (data.after) {
+      rpCurrentArticle = data.after;
+      html('rp-after-info', rpArticleInfoHtml(data.after));
+      // 상단 현재 상태도 갱신
+      html('rp-article-info', rpArticleInfoHtml(data.after));
+    }
+
+    show('rp-after');
+    toast('재처리 완료');
+  } catch(e) {
+    toast('오류: ' + e.message);
+    text('rp-run-msg', '재처리 실패: ' + e.message);
+  } finally {
+    runBtn.disabled = false;
+    text('rp-run-msg', '');
+  }
+}
+
+function clearReprocess() {
+  $('rp-article-id').value = '';
+  rpCurrentArticle = null;
+  hide('rp-result');
+  hide('rp-after');
+  hide('rp-search-error');
+  show('rp-empty');
+  const disableBtn = $('rp-disable-btn');
+  disableBtn.disabled = true;
+  disableBtn.textContent = '삭제';
+}
+
+// ── 비활성화 ──────────────────────────────────────────
+function openDisableModal() {
+  if (!rpCurrentArticle) { toast('먼저 아티클을 조회해주세요.'); return; }
+  if (rpCurrentArticle.is_disabled) { toast('이미 삭제된 아티클입니다.'); return; }
+  text('disable-article-id', rpCurrentArticle.article_id || '—');
+  text('disable-article-title', rpCurrentArticle.title || '—');
+  show('disable-warning');
+  hide('disable-result');
+  show('disable-cancel-btn');
+  show('disable-submit-btn');
+  $('disable-submit-btn').disabled = false;
+  $('disable-submit-btn').textContent = '삭제 확인';
+  hide('disable-close-btn');
+  $('disable-modal').classList.add('open');
+}
+
+function closeDisableModal() {
+  $('disable-modal').classList.remove('open');
+}
+
+async function submitDisable() {
+  if (!rpCurrentArticle) return;
+  const btn = $('disable-submit-btn');
+  btn.disabled = true;
+  btn.textContent = '처리 중...';
+  try {
+    const articleId = rpCurrentArticle.article_id;
+    await apiFetch(`/classify/article/${encodeURIComponent(articleId)}/disable`, { method: 'POST' });
+    rpCurrentArticle.is_disabled = true;
+    html('rp-article-info', rpArticleInfoHtml(rpCurrentArticle));
+    const disableBtn = $('rp-disable-btn');
+    disableBtn.disabled = true;
+    disableBtn.textContent = '삭제됨';
+    // 모달 상태 전환
+    hide('disable-warning');
+    show('disable-result');
+    hide('disable-submit-btn');
+    hide('disable-cancel-btn');
+    show('disable-close-btn');
+    toast('비활성 처리가 완료되었습니다.');
+  } catch(e) {
+    toast('오류: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = '삭제 확인';
+  }
+}
+
+// ── 초기 로드 ─────────────────────────────────────────
+loadConfidence(null, null);
+</script>
+<script>
+/* =========================================================
+   모바일 date input placeholder 보정
+   - 비어 있을 때: "연도-월-일" 문구 표시
+   - 터치/포커스 시: date picker 정상 실행
+   - 값 선택 후: 선택한 날짜 그대로 표시
+========================================================= */
+(function initMobileDatePlaceholder() {
+  const isMobile = window.matchMedia("(max-width: 640px)").matches;
+
+  if (!isMobile) return;
+
+  const dateInputIds = [
+    /* admin_dashboard.html */
+    "summaryStart",
+    "summaryEnd",
+    "analysisStart",
+    "analysisEnd",
+
+    /* admin_users.html */
+    "reactionStart",
+    "reactionEnd",
+    "logDate",
+
+    /* sentiment_dashboard_dark.html */
+    "conf-date-from",
+    "conf-date-to",
+    "corr-date-from",
+    "corr-date-to"
+  ];
+
+  dateInputIds.forEach(function (id) {
+    const input = document.getElementById(id);
+
+    if (!input) return;
+
+    input.dataset.realType = "date";
+    input.dataset.placeholder = "연도-월-일";
+
+    function showPlaceholderIfEmpty() {
+      if (!input.value) {
+        input.type = "text";
+        input.placeholder = "연도-월-일";
+        input.classList.add("date-placeholder-mode");
+      }
+    }
+
+    function activateDatePicker() {
+      input.type = "date";
+      input.placeholder = "";
+      input.classList.remove("date-placeholder-mode");
+
+      setTimeout(function () {
+        if (typeof input.showPicker === "function") {
+          try {
+            input.showPicker();
+          } catch (e) {}
+        }
+      }, 0);
+    }
+
+    showPlaceholderIfEmpty();
+
+    input.addEventListener("focus", activateDatePicker);
+    input.addEventListener("click", activateDatePicker);
+
+    input.addEventListener("blur", function () {
+      showPlaceholderIfEmpty();
+    });
+
+    input.addEventListener("change", function () {
+      if (input.value) {
+        input.type = "date";
+        input.classList.remove("date-placeholder-mode");
+      } else {
+        showPlaceholderIfEmpty();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

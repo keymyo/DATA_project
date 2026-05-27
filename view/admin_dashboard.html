@@ -1,0 +1,3498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>관리자 대시보드 | DATA 다타</title>
+<link rel="icon" type="image/png" href="/view/img/favicon.png?v=2">
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<style>
+  
+/* ===== admin_dashboard.css ===== */
+/* ==============================
+   Reset
+============================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  background: #020817;
+  color: #f8fafc;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+.search-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-shadow: 0 8px 18px rgba(56, 189, 248, 0.16);
+
+  transition: all 0.2s ease;
+}
+
+.search-btn:hover {
+  background: linear-gradient(135deg, #7dd3fc, #3b82f6);
+}
+
+.search-icon {
+  width: 16px;
+  height: 16px;
+
+  fill: none;
+  stroke: #06101f;
+
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  transition: transform 0.2s ease;
+}
+
+
+/* ==============================
+   Layout
+============================== */
+
+.admin-dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #020817;
+}
+
+
+/* ==============================
+   Sidebar
+============================== */
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 270px;
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 34%),
+    linear-gradient(180deg, #0b1020 0%, #020817 100%);
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
+  padding-top: 28px;
+  z-index: 100;
+  box-shadow: 18px 0 45px rgba(0, 0, 0, 0.22);
+}
+
+.logo-wrap {
+  margin: 0 24px 30px;
+  padding: 0;
+  height: auto;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.logo-wrap:hover {
+  transform: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.admin-side-logo {
+  display: block;
+  width: 170px;
+  height: auto;
+  object-fit: contain;
+}
+
+.side-title-wrap {
+  padding: 0 24px 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.side-title {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.side-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.side-menu li {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  padding-left: 28px;
+  color: #94a3b8;
+  font-size: 15px;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.side-menu li:hover {
+  background: rgba(56, 189, 248, 0.08);
+  color: #e0f2fe;
+}
+
+.side-menu li.active {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.18),
+    rgba(139, 92, 246, 0.12)
+  );
+  color: #7dd3fc;
+  border-left-color: #38bdf8;
+  font-weight: 800;
+}
+
+
+/* ==============================
+   Main
+============================== */
+
+.dashboard-main {
+  width: calc(100% - 270px);
+  margin-left: 270px;
+  min-height: 100vh;
+  background: #020817;
+}
+
+.dashboard-header {
+  height: 74px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 0 30px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 8, 23, 0.86);
+  backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.main-btn,
+.logout-btn {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.main-btn:hover,
+.logout-btn:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.dashboard-content {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+}
+
+
+/* ==============================
+   Card / Grid
+============================== */
+
+.dashboard-card {
+  background:
+    linear-gradient(180deg, rgba(17, 28, 49, 0.96), rgba(13, 23, 41, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+}
+
+.dashboard-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: #e0f2fe;
+  margin-bottom: 20px;
+  letter-spacing: -0.03em;
+}
+
+.top-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.mid-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.section {
+  margin-top: 24px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.section-head .dashboard-title {
+  margin-bottom: 0;
+}
+
+
+/* ==============================
+   Filter
+============================== */
+
+.filter {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+#manualCollectBtn {
+  margin-left: auto;
+}
+
+input,
+select {
+  height: 36px;
+  background: #050b1b;
+  color: #dbeafe;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  padding: 0 38px 0 14px;
+  outline: none;
+  font-size: 14px;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+  transform: translateY(1px);
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+
+  background-image:
+    linear-gradient(45deg, transparent 50%, #94a3b8 50%),
+    linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+
+  background-position:
+    calc(100% - 18px) 15px,
+    calc(100% - 12px) 15px;
+
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+input[type="date"] {
+  width: 145px;
+  min-width: 145px;
+  height: 36px;
+  padding: 0 12px;
+
+  background: #050b1b;
+  color: #dbeafe;
+
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+
+  padding: 0 14px;
+
+  font-size: 14px;
+  outline: none;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+  transform: translateY(1px);
+}
+
+textarea {
+  width: 100%;
+  min-height: 160px;
+  background: #0b1426;
+  color: #e5e7eb;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 9px;
+  padding: 13px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.6;
+}
+
+textarea::placeholder {
+  color: #64748b;
+}
+
+.hidden {
+  display: none !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  color: #06101f;
+  font-weight: 900;
+  padding: 12px 24px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(56, 189, 248, 0.18);
+}
+
+.action-btn:hover {
+  background: linear-gradient(135deg, #7dd3fc, #3b82f6);
+}
+
+
+/* ==============================
+   Summary
+============================== */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.summary-box {
+  min-height: 128px;
+  background:
+    radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 36%),
+    #0b1426;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+}
+
+.summary-box span {
+  color: #dbeafe;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.summary-box strong {
+  font-size: 32px;
+  color: #ffffff;
+}
+
+
+/* ==============================
+   Chart
+============================== */
+
+.chart-card {
+  text-align: center;
+}
+
+.donut {
+  width: 190px;
+  height: 190px;
+  margin: 10px auto 16px;
+  border-radius: 50%;
+  background: conic-gradient(#45ded2 0 60%, #f7c74d 60% 62%, #ff7070 62% 100%);
+  position: relative;
+}
+
+.donut::after {
+  content: "";
+  position: absolute;
+  inset: 42px;
+  border-radius: 50%;
+  background: #0d1729;
+}
+
+.legend {
+  font-size: 14px;
+  line-height: 1.8;
+  font-weight: 700;
+}
+
+
+/* ==============================
+   Table
+============================== */
+
+.table-box {
+  max-height: 300px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #0b1426;
+}
+
+.table-box::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-box::-webkit-scrollbar-track {
+  background: #0b1426;
+  border-radius: 999px;
+}
+
+.table-box::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+  border: 2px solid #0b1426;
+}
+
+.table-box::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  color: #dbeafe;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+th {
+  color: #f8fafc;
+  font-weight: 900;
+}
+
+td[title] {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ==============================
+   Buttons / Status
+============================== */
+
+.center {
+  text-align: center;
+  margin: 24px 0;
+}
+
+.outline-btn {
+  background: transparent;
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.75);
+  border-radius: 999px;
+  padding: 12px 22px;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.outline-btn:hover {
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.status {
+  display: inline-block;
+  min-width: 54px;
+  text-align: center;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.status.error {
+  color: #ff6b6b;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.8);
+}
+
+.status.success {
+  color: #38ff93;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.8);
+}
+
+.status.live {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.18);
+}
+
+.status.wait {
+  color: #facc15;
+  background: rgba(234, 179, 8, 0.18);
+}
+
+.btn-small {
+  padding: 7px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0b1426;
+  color: #e5e7eb;
+  margin-right: 4px;
+}
+
+.btn-small:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.btn-delete {
+  color: #ff6b6b;
+  border-color: #ef4444;
+}
+
+.btn-success {
+  color: #38ff93;
+  border-color: #22c55e;
+}
+
+.add-btn {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  color: #06101f;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(56, 189, 248, 0.14);
+}
+
+.add-btn:hover {
+  background: linear-gradient(135deg, #7dd3fc, #3b82f6);
+}
+
+.preview {
+  width: 120px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #24243a;
+  color: #94a3b8;
+  font-size: 12px;
+
+  display: block;
+  line-height: 32px;
+  text-align: left;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.banner-info {
+  max-width: 320px;
+}
+
+.banner-title-text,
+.banner-url-text,
+.preview {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.banner-title-text {
+  display: block;
+  max-width: 320px;
+}
+
+.banner-url-text {
+  display: block;
+  max-width: 320px;
+  color: #38bdf8;
+  font-size: 13px;
+}
+
+#manualCollectBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* ==============================
+   Modal
+============================== */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-box {
+  width: 900px;
+  max-width: 94%;
+  background: #071020;
+  border-radius: 26px;
+  padding: 34px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.modal-title {
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.close-btn {
+  background: transparent;
+  color: #94a3b8;
+  border: none;
+  font-size: 36px;
+  cursor: pointer;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 28px;
+  margin-bottom: 22px;
+  align-items: start;
+}
+
+.form-label strong {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.form-label p {
+  color: #94a3b8;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.form-label strong {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.required-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #38bdf8;
+  border-radius: 50%;
+  margin-left: 0;
+  flex-shrink: 0;
+}
+
+.upload-box {
+  width: 100%;
+  min-height: 150px;
+  border: 1.5px dashed rgba(148, 163, 184, 0.45);
+  border-radius: 18px;
+  padding: 34px 20px;
+  text-align: center;
+  color: #9fb2d4;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.upload-box strong,
+.upload-box span {
+  display: block;
+  max-width: 100%;
+  word-break: keep-all;
+}
+
+.upload-box.file-selected {
+  border-color: rgba(56, 189, 248, 0.9);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.upload-box.file-selected #bannerUploadTitle {
+  color: #7dd3fc;
+}
+
+.upload-box.file-selected #bannerUploadText {
+  color: #e0f2fe;
+  font-weight: 800;
+  margin-top: 6px;
+  word-break: break-all;
+}
+
+.upload-box.file-selected #bannerUploadGuide {
+  color: #38bdf8 !important;
+}
+
+.help {
+  width: 100%;
+  margin-top: 8px;
+  color: #94a3b8;
+  font-size: 13px;
+  text-align: right;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.cancel-btn,
+.submit-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 13px 28px;
+  color: #ffffff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #111827;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.submit-btn {
+  background: #3b82f6;
+}
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #e0f2fe;
+  padding: 14px 18px;
+  border-radius: 12px;
+  display: none;
+  z-index: 2000;
+}
+
+.analysis-table{
+  width:100%;
+  table-layout:fixed;
+}
+
+.analysis-table th,
+.analysis-table td{
+  vertical-align:middle;
+}
+
+.analysis-table th:nth-child(1),
+.analysis-table td:nth-child(1){
+  width:220px;
+  white-space:nowrap;
+}
+
+.analysis-table th:nth-child(2),
+.analysis-table td:nth-child(2){
+  width:320px;
+  padding-left:20px;
+}
+
+.analysis-table td:nth-child(2){
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.analysis-table th:nth-child(3),
+.analysis-table td:nth-child(3){
+  width:80px;
+  text-align:center;
+}
+
+.analysis-table th:nth-child(4),
+.analysis-table td:nth-child(4){
+  width:100px;
+  text-align:center;
+}
+
+.analysis-table th:nth-child(5),
+.analysis-table td:nth-child(5){
+  width:80px;
+  text-align:center;
+}
+
+.analysis-table th:nth-child(6),
+.analysis-table td:nth-child(6){
+  width:90px;
+  text-align:center;
+}
+
+.analysis-table th:nth-child(7),
+.analysis-table td:nth-child(7){
+  width:160px;
+  text-align:center;
+}
+
+.analysis-table th:nth-child(8),
+.analysis-table td:nth-child(8){
+  width:120px;
+  text-align:center;
+}
+
+
+/* =========================================================
+    반응형 CSS 최종
+========================================================= */
+
+/* =========================================================
+   반응형 CSS 정리본
+========================================================= */
+
+/* 공통 안정화 */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+
+* {
+  min-width: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+.admin-dashboard-layout,
+.dashboard-main,
+.dashboard-content,
+.dashboard-card,
+.summary-grid,
+.summary-box,
+.table-box,
+.modal,
+.modal-box {
+  min-width: 0;
+}
+
+.dashboard-title,
+.summary-box span,
+.summary-box strong,
+th,
+td,
+.banner-title-text,
+.banner-url-text {
+  overflow-wrap: break-word;
+}
+
+/* 1280px 이하 */
+@media (max-width: 1280px) {
+  .dashboard-content {
+    max-width: none;
+    width: 100%;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .dashboard-card {
+    border-radius: 20px;
+  }
+
+  .summary-box {
+    padding: 22px;
+  }
+
+  .summary-box strong {
+    font-size: 29px;
+  }
+}
+
+/* 1100px 이하 */
+@media (max-width: 1100px) {
+  .admin-dashboard-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 18px 22px 16px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .logo-wrap {
+    width: 100%;
+    margin: 0 !important;
+    justify-content: center !important;
+  }
+
+  .admin-side-logo {
+    width: 148px !important;
+    max-width: 148px !important;
+  }
+
+  .side-title-wrap {
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    border-bottom: 0 !important;
+  }
+
+  .side-title {
+    font-size: 13px !important;
+    text-align: center;
+  }
+
+  .side-menu {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .side-menu li {
+    width: 100%;
+    height: 44px !important;
+    padding: 0 10px !important;
+
+    justify-content: center !important;
+
+    border-left: 0 !important;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    text-align: center;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .side-menu li.active {
+    border-left: 0 !important;
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+
+  .dashboard-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .dashboard-header {
+    position: relative !important;
+    height: auto !important;
+    min-height: 62px !important;
+    padding: 10px 22px !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+  }
+
+  .main-btn,
+  .logout-btn {
+    height: 38px !important;
+    padding: 0 15px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+    white-space: nowrap;
+  }
+
+  .dashboard-content {
+    width: 100%;
+    max-width: none;
+    padding: 24px 22px 76px;
+  }
+
+  .top-grid,
+  .mid-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+}
+
+/* 860px 이하 */
+@media (max-width: 860px) {
+  .dashboard-content {
+    padding: 22px 18px 76px;
+  }
+
+  .dashboard-card {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+
+  .dashboard-title {
+    font-size: 20px;
+    line-height: 1.35;
+    margin-bottom: 16px;
+  }
+
+  .section {
+    margin-top: 18px;
+  }
+
+  .section-head {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .section-head .add-btn {
+    width: 100%;
+  }
+
+  .filter {
+    gap: 9px;
+    align-items: stretch;
+  }
+
+  .table-box {
+    max-height: 360px;
+    overflow: auto;
+    border-radius: 14px;
+  }
+
+  .table-box table {
+    min-width: 760px;
+  }
+
+  .analysis-table {
+    min-width: 1180px;
+  }
+
+  th,
+  td {
+    padding: 10px 9px;
+    font-size: 12px;
+  }
+
+  .summary-box {
+    min-height: 112px;
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .summary-box span {
+    font-size: 14px;
+  }
+
+  .summary-box strong {
+    font-size: 28px;
+  }
+
+  .donut {
+    width: 168px;
+    height: 168px;
+  }
+
+  .donut::after {
+    inset: 38px;
+  }
+}
+
+/* 640px 이하 모바일 */
+@media (max-width: 640px) {
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    z-index: 300 !important;
+
+    width: 100% !important;
+    height: 104px !important;
+    min-height: 104px !important;
+
+    padding: 0 10px 10px !important;
+
+    display: grid !important;
+    grid-template-columns: auto minmax(84px, 1fr) auto !important;
+    grid-template-rows: 60px 42px !important;
+    align-items: center !important;
+    column-gap: 8px !important;
+    row-gap: 0 !important;
+  }
+
+  .logo-wrap {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: auto !important;
+    height: 60px !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  .admin-side-logo {
+    width: 126px !important;
+    max-width: 126px !important;
+  }
+
+  .side-title-wrap {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+
+    width: 100% !important;
+    height: 60px !important;
+
+    margin: 0 !important;
+    padding: 0 126px 0 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .side-title {
+    color: #dbeafe !important;
+    font-size: 14px !important;
+    font-weight: 950 !important;
+    letter-spacing: -0.02em !important;
+    white-space: nowrap !important;
+  }
+
+  .side-menu {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+
+    width: 100% !important;
+
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .side-menu li {
+    width: 100% !important;
+    height: 38px !important;
+    padding: 0 4px !important;
+
+    border-left: 0 !important;
+    border-radius: 13px !important;
+
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  .dashboard-header {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 400 !important;
+
+    width: auto !important;
+    height: 60px !important;
+    min-height: 60px !important;
+
+    padding: 0 10px 0 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .main-btn,
+  .logout-btn {
+    width: auto !important;
+    min-width: 58px !important;
+    height: 34px !important;
+
+    padding: 0 9px !important;
+
+    border-radius: 9px !important;
+
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+
+    background: rgba(2, 8, 23, 0.36) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  }
+
+  .dashboard-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-top: 104px !important;
+  }
+
+  .dashboard-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px 10px 64px !important;
+  }
+
+  .dashboard-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px 12px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+
+  .section {
+    margin-top: 16px !important;
+  }
+
+  .dashboard-title {
+    font-size: 17px !important;
+    line-height: 1.35 !important;
+    margin-bottom: 13px !important;
+  }
+
+  .filter {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 36px !important;
+    gap: 8px !important;
+
+    align-items: center !important;
+    margin-bottom: 18px !important;
+    overflow: hidden !important;
+  }
+
+  .filter > span {
+    display: none !important;
+  }
+
+  input,
+  select,
+  textarea,
+  input[type="date"],
+  input[type="text"],
+  #summaryStart,
+  #summaryEnd,
+  #analysisStart,
+  #analysisEnd,
+  #analysisType,
+  #bannerTitle,
+  #bannerUrl {
+    display: block !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    height: 38px !important;
+    min-height: 38px !important;
+
+    box-sizing: border-box !important;
+
+    padding: 0 10px !important;
+    margin: 0 !important;
+
+    border-radius: 10px !important;
+
+    font-size: 12px !important;
+    line-height: 38px !important;
+
+    text-align: center !important;
+    text-align-last: center !important;
+  }
+
+  textarea {
+    height: auto !important;
+    min-height: 120px !important;
+    padding: 12px 14px !important;
+    line-height: 1.6 !important;
+    text-align: left !important;
+  }
+
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: center !important;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .search-btn {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+
+    height: 36px !important;
+    min-height: 36px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border-radius: 50% !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .search-icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  #manualCollectBtn {
+    grid-column: 1 / -1 !important;
+
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+
+    padding: 0 12px !important;
+
+    border-radius: 10px !important;
+
+    font-size: 12px !important;
+  }
+
+  .add-btn,
+  .action-btn,
+  .outline-btn {
+    height: 38px !important;
+    min-height: 38px !important;
+
+    padding: 0 12px !important;
+
+    border-radius: 10px !important;
+
+    font-size: 12px !important;
+    font-weight: 800 !important;
+
+    white-space: nowrap !important;
+  }
+
+  .filter:has(#analysisType) {
+    grid-template-columns: 1fr 1fr 36px !important;
+    gap: 8px !important;
+  }
+
+  #analysisType {
+    grid-column: 1 / -1 !important;
+  }
+
+  #analysisStart {
+    grid-column: 1 !important;
+  }
+
+  #analysisEnd {
+    grid-column: 2 !important;
+  }
+
+  .filter:has(#analysisType) .search-btn {
+    grid-column: 3 !important;
+  }
+
+  .summary-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .summary-box {
+    min-height: 92px !important;
+    padding: 18px 16px !important;
+
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 7px !important;
+
+    border-radius: 16px !important;
+  }
+
+  .summary-box span {
+    font-size: 12px !important;
+  }
+
+  .summary-box strong {
+    font-size: 24px !important;
+    line-height: 1.15 !important;
+  }
+
+  .donut {
+    width: 150px !important;
+    height: 150px !important;
+    margin: 8px auto 14px !important;
+  }
+
+  .donut::after {
+    inset: 34px !important;
+  }
+
+  .legend {
+    font-size: 12px !important;
+  }
+
+  .table-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 360px !important;
+
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+
+    -webkit-overflow-scrolling: touch;
+
+    border-radius: 14px !important;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: rgba(11, 20, 38, 0.42);
+  }
+
+  table,
+  .analysis-table {
+    width: max-content !important;
+    table-layout: auto !important;
+  }
+
+  table {
+    min-width: 720px !important;
+  }
+
+  .analysis-table {
+    min-width: 1180px !important;
+  }
+
+  th,
+  td {
+    padding: 9px 8px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  td[title],
+  .analysis-table td:nth-child(2),
+  .banner-title-text,
+  .banner-url-text {
+    max-width: 220px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .table-box::after {
+    content: "← 좌우로 밀어서 확인";
+    display: block;
+
+    position: sticky;
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+    padding: 8px 10px;
+
+    background: rgba(2, 8, 23, 0.94);
+    color: #64748b;
+
+    font-size: 11px;
+    text-align: center;
+
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .status {
+    min-width: 48px !important;
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+  }
+
+  .btn-small {
+    min-height: 30px !important;
+    padding: 6px 9px !important;
+    margin: 0 0 4px 0 !important;
+
+    font-size: 11px !important;
+    border-radius: 8px !important;
+  }
+
+  .preview {
+    width: 92px !important;
+    max-width: 92px !important;
+  }
+
+  .banner-info,
+  .banner-title-text,
+  .banner-url-text {
+    max-width: 220px !important;
+  }
+
+  .section-head {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .section-head .dashboard-title {
+    margin-bottom: 0 !important;
+  }
+
+  .section-head .add-btn {
+    width: auto !important;
+    min-width: 0 !important;
+
+    height: 32px !important;
+    min-height: 32px !important;
+
+    padding: 0 10px !important;
+
+    border-radius: 9px !important;
+
+    font-size: 11px !important;
+    font-weight: 800 !important;
+
+    flex-shrink: 0 !important;
+  }
+
+  .toast {
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 16px !important;
+    width: auto !important;
+    text-align: center;
+  }
+
+  input.date-placeholder-mode {
+    color: #697996 !important;
+  }
+
+  input.date-placeholder-mode::placeholder {
+    color: #697996 !important;
+    opacity: 1 !important;
+  } 
+}
+
+/* 520px 이하 모달 */
+@media (max-width: 520px) {
+  .modal {
+    align-items: center !important;
+  }
+
+  .modal-box {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 24px) !important;
+
+    padding: 20px 14px !important;
+    border-radius: 20px !important;
+
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-top {
+    align-items: flex-start !important;
+    gap: 10px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .modal-title {
+    font-size: 22px !important;
+    line-height: 1.25 !important;
+  }
+
+  .close-btn {
+    font-size: 30px !important;
+    line-height: 1 !important;
+  }
+
+  .form-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 9px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .form-label strong {
+    font-size: 15px !important;
+    gap: 7px !important;
+  }
+
+  .form-label p {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+  }
+
+  .upload-box {
+    min-height: 120px !important;
+    padding: 22px 12px !important;
+    border-radius: 16px !important;
+  }
+
+  .help {
+    text-align: left !important;
+    font-size: 11px !important;
+    line-height: 1.5;
+  }
+
+  .modal-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .cancel-btn,
+  .submit-btn {
+    width: 100% !important;
+    min-height: 42px !important;
+  }
+}
+
+/* 430px 이하 */
+@media (max-width: 430px) {
+  .sidebar {
+    height: 100px !important;
+    min-height: 100px !important;
+
+    padding: 0 8px 9px !important;
+
+    grid-template-columns: auto minmax(70px, 1fr) auto !important;
+    grid-template-rows: 58px 40px !important;
+    column-gap: 6px !important;
+  }
+
+  .logo-wrap {
+    height: 58px !important;
+  }
+
+  .admin-side-logo {
+    width: 112px !important;
+    max-width: 112px !important;
+  }
+
+  .side-title-wrap {
+    height: 58px !important;
+    padding: 0 112px 0 0 !important;
+  }
+
+  .side-title {
+    font-size: 12.5px !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  .dashboard-header {
+    height: 58px !important;
+    min-height: 58px !important;
+    padding-right: 8px !important;
+    gap: 5px !important;
+  }
+
+  .main-btn,
+  .logout-btn {
+    min-width: 52px !important;
+    height: 32px !important;
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+  }
+
+  .side-menu {
+    gap: 5px !important;
+  }
+
+  .side-menu li {
+    height: 36px !important;
+    font-size: 10.5px !important;
+    padding: 0 3px !important;
+  }
+
+  .dashboard-main {
+    padding-top: 100px !important;
+  }
+
+  .dashboard-content {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .dashboard-card {
+    padding: 15px 11px !important;
+  }
+
+  .dashboard-title {
+    font-size: 16px !important;
+  }
+
+  .filter {
+    grid-template-columns: 1fr 1fr 34px !important;
+    gap: 6px !important;
+  }
+
+  input,
+  select,
+  input[type="date"],
+  #summaryStart,
+  #summaryEnd,
+  #analysisStart,
+  #analysisEnd,
+  #analysisType {
+    height: 36px !important;
+    min-height: 36px !important;
+    line-height: 36px !important;
+    font-size: 11.5px !important;
+    padding: 0 8px !important;
+  }
+
+  .search-btn {
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+
+  #manualCollectBtn,
+  .add-btn,
+  .action-btn,
+  .outline-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    font-size: 11.5px !important;
+  }
+
+  .section-head .add-btn {
+    width: auto !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 8px !important;
+    font-size: 10px !important;
+  }
+
+  .summary-box strong {
+    font-size: 22px !important;
+  }
+}
+
+/* 360px 이하 */
+@media (max-width: 360px) {
+  .admin-side-logo {
+    width: 100px !important;
+    max-width: 100px !important;
+  }
+
+  .side-title-wrap {
+    padding-right: 100px !important;
+  }
+
+  .side-title {
+    font-size: 11.5px !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  .main-btn,
+  .logout-btn {
+    min-width: 46px !important;
+    height: 31px !important;
+    padding: 0 5px !important;
+    font-size: 9.8px !important;
+  }
+
+  .side-menu li {
+    font-size: 10px !important;
+    letter-spacing: -0.06em !important;
+  }
+
+  .dashboard-title {
+    font-size: 15px !important;
+  }
+
+  .table-box::after {
+    font-size: 10px !important;
+  }
+}
+
+/* =========================================================
+   데스크톱 관리자 사이드바 / 상단바 최종 보정
+   모바일은 이미 맞으므로 1101px 이상만 강제 적용
+========================================================= */
+
+@media (min-width: 1101px) {
+  .admin-dashboard-layout,
+  .admin-users-layout,
+  .admin-model-layout {
+    display: flex !important;
+    min-height: 100vh !important;
+    background: #020817 !important;
+  }
+
+  /* ==============================
+     Desktop Sidebar
+  ============================== */
+
+  .sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+
+    width: 270px !important;
+    min-width: 270px !important;
+    max-width: 270px !important;
+
+    height: auto !important;
+    min-height: 100vh !important;
+
+    padding: 28px 0 0 0 !important;
+    margin: 0 !important;
+
+    display: block !important;
+
+    background:
+      radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 34%),
+      linear-gradient(180deg, #0b1020 0%, #020817 100%) !important;
+
+    border-right: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-bottom: 0 !important;
+
+    box-shadow: 18px 0 45px rgba(0, 0, 0, 0.22) !important;
+
+    z-index: 100 !important;
+  }
+
+  .logo-wrap {
+    width: auto !important;
+    height: auto !important;
+
+    margin: 0 24px 30px !important;
+    padding: 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    transform: none !important;
+  }
+
+  .logo-wrap:hover {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .admin-side-logo {
+    display: block !important;
+
+    width: 170px !important;
+    min-width: 170px !important;
+    max-width: 170px !important;
+
+    height: auto !important;
+
+    object-fit: contain !important;
+  }
+
+  .side-title-wrap {
+    width: auto !important;
+    height: auto !important;
+
+    margin: 0 0 18px 0 !important;
+    padding: 0 24px 14px !important;
+
+    display: block !important;
+
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+  }
+
+  .side-title {
+    color: #64748b !important;
+
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: normal !important;
+    letter-spacing: 0.04em !important;
+
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+
+  .side-menu {
+    width: 100% !important;
+
+    display: block !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    list-style: none !important;
+  }
+
+  .side-menu li {
+    width: 100% !important;
+    height: 50px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    padding: 0 0 0 28px !important;
+    margin: 0 !important;
+
+    color: #94a3b8 !important;
+
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+    letter-spacing: 0 !important;
+
+    text-align: left !important;
+
+    background: transparent !important;
+
+    border-left: 4px solid transparent !important;
+    border-top: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-radius: 0 !important;
+
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+
+    cursor: pointer !important;
+    transition: 0.2s ease !important;
+  }
+
+  .side-menu li:hover {
+    background: rgba(56, 189, 248, 0.08) !important;
+    color: #e0f2fe !important;
+  }
+
+  .side-menu li.active {
+    background: linear-gradient(
+      90deg,
+      rgba(56, 189, 248, 0.18),
+      rgba(139, 92, 246, 0.12)
+    ) !important;
+
+    color: #7dd3fc !important;
+    border-left-color: #38bdf8 !important;
+    font-weight: 800 !important;
+  }
+
+  /* ==============================
+     Desktop Main / Header
+  ============================== */
+
+  .dashboard-main,
+  .admin-users-main,
+  .model-main {
+    width: calc(100% - 270px) !important;
+    margin-left: 270px !important;
+
+    min-height: 100vh !important;
+    padding-top: 0 !important;
+
+    background: #020817 !important;
+  }
+
+  .dashboard-header,
+  .admin-users-header,
+  .model-header {
+    position: sticky !important;
+    top: 0 !important;
+
+    width: 100% !important;
+
+    height: 74px !important;
+    min-height: 74px !important;
+    max-height: 74px !important;
+
+    padding: 0 30px !important;
+    margin: 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+
+    background: rgba(2, 8, 23, 0.86) !important;
+
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border-top: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+
+    box-shadow: none !important;
+    backdrop-filter: blur(14px) !important;
+
+    z-index: 50 !important;
+  }
+
+  .dashboard-header .main-btn,
+  .dashboard-header .logout-btn,
+  .admin-users-header .main-btn,
+  .admin-users-header .logout-btn,
+  .model-header .main-btn,
+  .model-header .logout-btn,
+  .model-header .top-action-btn {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    padding: 9px 16px !important;
+    margin: 0 !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: transparent !important;
+    color: #cbd5e1 !important;
+
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    border-radius: 8px !important;
+
+    font-family: "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: normal !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+
+    cursor: pointer !important;
+    box-shadow: none !important;
+  }
+
+  .dashboard-header .main-btn:hover,
+  .dashboard-header .logout-btn:hover,
+  .admin-users-header .main-btn:hover,
+  .admin-users-header .logout-btn:hover,
+  .model-header .main-btn:hover,
+  .model-header .logout-btn:hover,
+  .model-header .top-action-btn:hover {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+    background: transparent !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="admin-dashboard-layout">
+<!-- Sidebar -->
+<aside class="sidebar">
+<div class="logo-wrap" onclick="location.href='/view/admin_dashboard.html'">
+  <img class="admin-side-logo" src="/view/img/header_logo.svg?v=2" alt="DATA 다타 로고">
+</div>
+<div class="side-title-wrap">
+<div class="side-title">관리자 페이지</div>
+</div>
+<ul class="side-menu">
+<li class="active" onclick="location.href='/view/admin_dashboard.html'">
+        수집 정보
+      </li>
+<li onclick="location.href='/view/admin_users.html'">
+        회원 정보
+      </li>
+<li onclick="location.href='/view/sentiment_dashboard_dark.html'">
+        모델 보정
+      </li>
+</ul>
+</aside>
+<!-- Main -->
+<main class="dashboard-main">
+<header class="dashboard-header">
+<button class="main-btn" onclick="location.href='/view/main.html'" type="button">
+        메인으로
+      </button>
+<button class="logout-btn" onclick="adminDashboardLogout()" type="button">
+        로그아웃
+      </button>
+</header>
+<section class="dashboard-content">
+<!-- 수집 요약 -->
+<section class="dashboard-card">
+<h1 class="dashboard-title">수집 정보</h1>
+<div class="filter">
+<input id="summaryStart" type="date"/>
+<span>~</span>
+<input id="summaryEnd" type="date"/>
+<button class="search-btn" onclick="searchSummary()" type="button" aria-label="검색">
+  <svg viewBox="0 0 24 24" class="search-icon">
+    <circle cx="11" cy="11" r="7"></circle>
+    <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+  </svg>
+</button>
+<button id="manualCollectBtn" class="outline-btn" onclick="runManualCollect()" type="button">
+            수동 수집 실행
+          </button>
+</div>
+<div class="summary-grid">
+<div class="summary-box">
+<span>수집 기사 수</span>
+<strong id="collectedCount"></strong>
+</div>
+<div class="summary-box">
+<span>제거 기사 수</span>
+<strong id="removedCount"></strong>
+</div>
+</div>
+</section>
+<!-- 언론사 / 스코프 -->
+<section class="top-grid section">
+<article class="dashboard-card">
+<h2 class="dashboard-title">언론사별 기사 수</h2>
+<div class="table-box">
+<table>
+<thead>
+<tr>
+<th>언론사</th>
+<th>기사 수</th>
+</tr>
+</thead>
+<tbody id="pressTable"></tbody>
+</table>
+</div>
+</article>
+<article class="dashboard-card chart-card">
+<h2 class="dashboard-title">감성 분석 비율</h2>
+<div class="donut"></div>
+<div class="legend">
+  <div id="positiveLegend" style="color:#45ded2;">긍정 0% (0건)</div>
+  <div id="neutralLegend" style="color:#f7c74d;">중립 0% (0건)</div>
+  <div id="negativeLegend" style="color:#ff7070;">부정 0% (0건)</div>
+</div>
+</article>
+</section>
+<section class="dashboard-card section">
+<div class="section-head">
+<h2 class="dashboard-title">스코프별 기사 수</h2>
+</div>
+<div class="table-box">
+<table>
+<thead>
+<tr>
+<th>ScopeTitle</th>
+<th>기사 수</th>
+</tr>
+</thead>
+<tbody id="scopeTable"></tbody>
+</table>
+</div>
+</section>
+<!-- 분석 정보 -->
+<section class="dashboard-card section">
+<div class="section-head">
+<h2 class="dashboard-title">분석 정보</h2>
+</div>
+<div class="filter">
+<select id="analysisType">
+<option value="전체">전체</option>
+<option value="성공 데이터">성공 데이터</option>
+<option value="에러 데이터" selected>에러 데이터</option>
+</select>
+<input id="analysisStart" type="date"/>
+<span>~</span>
+<input id="analysisEnd" type="date"/>
+<button class="search-btn" onclick="loadAnalysisLogs()" type="button" aria-label="검색">
+  <svg viewBox="0 0 24 24" class="search-icon">
+    <circle cx="11" cy="11" r="7"></circle>
+    <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+  </svg>
+</button>
+</div>
+<div class="table-box">
+<table class="analysis-table">
+<thead>
+<tr>
+<th>기사ID</th>
+<th>기사 제목</th>
+<th>1차 분석</th>
+<th>2차 분석</th>
+<th>상태</th>
+<th>코드</th>
+<th>메시지</th>
+<th>시간</th>
+</tr>
+</thead>
+<tbody id="analysisTable"></tbody>
+</table>
+</div>
+</section>
+<!-- 배너 관리 -->
+<section class="dashboard-card section">
+<div class="section-head">
+<h2 class="dashboard-title">배너 관리</h2>
+<button class="add-btn" onclick="openModal()" type="button">
+            + 새 배너 등록
+          </button>
+</div>
+<div class="table-box">
+<table>
+<thead>
+<tr>
+<th>이미지</th>
+<th>배너 정보</th>
+<th>노출 기간</th>
+<th>상태</th>
+<th>관리</th>
+</tr>
+</thead>
+<tbody id="bannerTable"></tbody>
+</table>
+</div>
+</section>
+</section>
+</main>
+</div>
+<!-- 배너 등록/수정 모달 -->
+<div class="modal" id="bannerModal">
+<div class="modal-box">
+<div class="modal-top">
+<h2 class="modal-title" id="modalTitle">새 배너 등록</h2>
+<button class="close-btn" onclick="closeModal()" type="button">
+        ×
+      </button>
+</div>
+
+<div class="form-row">
+  <div class="form-label">
+    <strong>배너 종류 <span class="required-dot"></span></strong>
+    <p>공지사항은 텍스트, 광고는 이미지로 노출됩니다.</p>
+  </div>
+
+  <select id="bannerType">
+    <option value="notice">공지사항 배너</option>
+    <option value="image">광고 이미지 배너</option>
+  </select>
+</div>
+
+<div class="form-row">
+<div class="form-label">
+<strong>배너 제목 <span class="required-dot"></span></strong>
+<p>관리자 화면에서 구분할 배너 이름입니다.</p>
+</div>
+<input id="bannerTitle" placeholder="배너 제목" type="text"/>
+</div>
+<div class="form-row" id="bannerUrlRow">
+  <div class="form-label">
+    <strong>연결 URL <span class="required-dot"></span></strong>
+    <p>광고 배너 클릭 시 이동할 주소입니다.</p>
+  </div>
+
+  <input id="bannerUrl" placeholder="https://example.com" type="text"/>
+</div>
+
+<div class="form-row hidden" id="noticeContentRow">
+  <div class="form-label">
+    <strong>공지 상세내용 <span class="required-dot"></span></strong>
+    <p>공지사항 상세 페이지에 표시될 내용입니다.</p>
+  </div>
+
+  <textarea
+    id="noticeContent"
+    placeholder="공지사항 상세 내용을 입력하세요."
+  ></textarea>
+</div>
+
+<div class="form-row hidden" id="bannerPinnedRow">
+  <div class="form-label">
+    <strong>상단 고정</strong>
+    <p>공지사항 목록의 가장 위에 고정합니다.</p>
+  </div>
+
+  <label style="display:flex;align-items:center;gap:10px;color:#cbd5e1;font-weight:800;margin-top:18px;">
+    <input id="bannerPinned" type="checkbox" style="width:18px;height:18px;">
+    공지사항 상단 고정
+  </label>
+</div>
+
+<div class="form-row">
+  <div class="form-label">
+<strong>노출 기간 <span class="required-dot"></span></strong>
+<p>배너가 노출될 시작일과 종료일입니다.</p>
+</div>
+<div>
+<input id="bannerStart" type="date"/>
+<span> ~ </span>
+<input id="bannerEnd" type="date"/>
+</div>
+</div>
+<div class="form-row" id="bannerImageRow">
+  <div class="form-label">
+    <strong>
+      배너 이미지<span class="required-dot" id="bannerImageRequiredDot"></span>
+    </strong>
+    <p id="bannerImageRequiredText">광고 이미지 배너 선택 시 필수입니다.</p>
+    <p>권장 크기: 1920 × 220px</p>
+    <p>권장 비율: 약 8.7:1</p>
+  </div>
+
+    <label class="upload-box" id="bannerUploadBox">
+      <strong id="bannerUploadTitle">이미지 업로드</strong>
+      <span id="bannerUploadText">PNG / JPG / JPEG / WEBP 파일 선택</span>
+      <span id="bannerUploadGuide" style="margin-top:8px;font-size:13px;color:#64748b;">
+        화면에는 약 960 × 110px 비율로 표시됩니다.
+      </span>
+      <input accept="image/*" hidden id="bannerImage" type="file"/>
+    </label>
+</div>
+<div class="help" id="bannerImageHelp">
+  광고 배너 권장 크기: 1920 × 220px · 화면에는 약 960 × 110px 비율로 표시됩니다.
+</div>
+<div class="modal-actions">
+<button class="cancel-btn" onclick="closeModal()" type="button">
+        취소
+      </button>
+<button class="submit-btn" onclick="saveBanner()" type="button">
+        등록하기
+      </button>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== admin_dashboard.js ===== */
+// ==============================
+// 관리자 접근 체크
+// ==============================
+
+(function checkAdminDashboardAuth() {
+  const token =
+    sessionStorage.getItem("access_token") ||
+    localStorage.getItem("access_token") ||
+    sessionStorage.getItem("token") ||
+    localStorage.getItem("token");
+
+  const role =
+    sessionStorage.getItem("user_role") ||
+    localStorage.getItem("user_role") ||
+    sessionStorage.getItem("role") ||
+    localStorage.getItem("role");
+
+  const isAdmin =
+    role === "ADMIN" ||
+    role === "SUPERADMIN" ||
+    role === "admin" ||
+    role === "superadmin" ||
+    token === "admin-test-token";
+
+  if (!token) {
+    alert("로그인이 필요한 페이지입니다.");
+    location.href = "/view/login.html";
+    return;
+  }
+
+  if (!isAdmin) {
+    alert("관리자만 접근할 수 있습니다.");
+    location.href = "/view/main.html";
+  }
+})();
+
+
+// ==============================
+// 임시 데이터
+// ==============================
+
+const pressData = [
+  { name: "경향신문", count: 1 },
+  { name: "중앙일보", count: 2222 },
+  { name: "한국경제", count: 1111111 },
+  { name: "연합뉴스", count: 84231 },
+  { name: "매일경제", count: 31920 },
+  { name: "한겨레", count: 11420 },
+  { name: "조선일보", count: 9511 }
+];
+
+const scopeData = [
+  { title: "ScopeTitle1", count: 1 },
+  { title: "ScopeTitle2", count: 2222 },
+  { title: "ScopeTitle3", count: 1111111 },
+  { title: "ScopeTitle4", count: 1111111 },
+  { title: "ScopeTitle5", count: 1111111 },
+  { title: "ScopeTitle6", count: 1111111 },
+  { title: "ScopeTitle7", count: 1111111 }
+];
+
+let analysisData = [
+  {
+    id: "ART-001",
+    title: "삼성전자 반도체 수출 목표 상향 조정",
+    first: "긍정",
+    second: "전망 분석",
+    status: "에러",
+    code: "E-101",
+    message: "분석 결과 저장 실패",
+    time: "2026-04-27 09:10"
+  },
+  {
+    id: "ART-002",
+    title: "금리 인하 기대감 속 증시 상승",
+    first: "긍정",
+    second: "결과 분석",
+    status: "성공",
+    code: "-",
+    message: "-",
+    time: "2026-04-27 10:20"
+  },
+  {
+    id: "ART-003",
+    title: "원자재 가격 상승으로 기업 부담 확대",
+    first: "부정",
+    second: "원인 분석",
+    status: "에러",
+    code: "E-204",
+    message: "2차 분류 누락",
+    time: "2026-04-27 11:35"
+  }
+];
+
+let bannerData = [];
+
+let editBannerId = null;
+
+
+// ==============================
+// 공통 함수
+// ==============================
+
+function formatNumber(num) {
+  return Number(num).toLocaleString("ko-KR");
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+
+  if (!toast) {
+    alert(message);
+    return;
+  }
+
+  toast.textContent = message;
+  toast.style.display = "block";
+
+  setTimeout(() => {
+    toast.style.display = "none";
+  }, 2200);
+}
+
+function updateBannerImageFileUI(existingImageUrl = "") {
+  const imageInput = document.getElementById("bannerImage");
+  const uploadBox = document.getElementById("bannerUploadBox");
+  const uploadTitle = document.getElementById("bannerUploadTitle");
+  const uploadText = document.getElementById("bannerUploadText");
+  const uploadGuide = document.getElementById("bannerUploadGuide");
+
+  if (
+    !imageInput ||
+    !uploadBox ||
+    !uploadTitle ||
+    !uploadText ||
+    !uploadGuide
+  ) {
+    return;
+  }
+
+  const file = imageInput.files[0];
+
+  // 1. 사용자가 새 이미지를 선택한 경우
+  if (file) {
+    uploadBox.classList.add("file-selected");
+    uploadTitle.textContent = "새 이미지 선택 완료";
+    uploadText.textContent = file.name;
+    uploadGuide.textContent = "수정하기를 누르면 이 이미지로 교체됩니다.";
+    return;
+  }
+
+  // 2. 수정 모드이며 기존 이미지가 있는 경우
+  if (existingImageUrl) {
+    const existingFileName = existingImageUrl.split("/").pop();
+
+    uploadBox.classList.add("file-selected");
+    uploadTitle.textContent = "현재 등록된 이미지";
+    uploadText.textContent = existingFileName;
+    uploadGuide.textContent = "이미지를 새로 선택하지 않으면 기존 이미지가 유지됩니다.";
+    return;
+  }
+
+  // 3. 신규 등록이거나 기존 이미지가 없는 경우
+  uploadBox.classList.remove("file-selected");
+  uploadTitle.textContent = "이미지 업로드";
+  uploadText.textContent = "PNG / JPG / JPEG / WEBP 파일 선택";
+  uploadGuide.textContent = "화면에는 약 960 × 110px 비율로 표시됩니다.";
+}
+
+function validateDateRange(start, end) {
+  if (!start || !end) {
+    showToast("시작일과 종료일을 모두 선택해주세요.");
+    return false;
+  }
+
+  if (start > end) {
+    showToast("시작일은 종료일보다 늦을 수 없습니다.");
+    return false;
+  }
+
+  return true;
+}
+
+function updateBannerImageRequiredUI() {
+  const bannerType = document.getElementById("bannerType");
+
+  const urlRow = document.getElementById("bannerUrlRow");
+  const imageRow = document.getElementById("bannerImageRow");
+  const imageHelp = document.getElementById("bannerImageHelp");
+  const contentRow = document.getElementById("noticeContentRow");
+  const pinnedRow = document.getElementById("bannerPinnedRow");
+
+  const requiredDot = document.getElementById("bannerImageRequiredDot");
+  const requiredText = document.getElementById("bannerImageRequiredText");
+
+  if (!bannerType) return;
+
+  if (bannerType.value === "image") {
+    if (urlRow) urlRow.classList.remove("hidden");
+    if (imageRow) imageRow.classList.remove("hidden");
+    if (imageHelp) imageHelp.classList.remove("hidden");
+    if (contentRow) contentRow.classList.add("hidden");
+    if (pinnedRow) pinnedRow.classList.add("hidden");
+
+    if (requiredDot) requiredDot.style.display = "inline-block";
+    if (requiredText) requiredText.textContent = "광고 이미지 배너 선택 시 필수입니다.";
+  } else {
+    if (urlRow) urlRow.classList.add("hidden");
+    if (imageRow) imageRow.classList.add("hidden");
+    if (imageHelp) imageHelp.classList.add("hidden");
+    if (contentRow) contentRow.classList.remove("hidden");
+    if (pinnedRow) pinnedRow.classList.remove("hidden");
+
+    if (requiredDot) requiredDot.style.display = "none";
+    if (requiredText) requiredText.textContent = "공지사항 배너는 이미지를 선택하지 않아도 됩니다.";
+  }
+}
+
+function getBannerStatus(start, end) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const [startYear, startMonth, startDay] = start.split("-").map(Number);
+  const [endYear, endMonth, endDay] = end.split("-").map(Number);
+
+  const s = new Date(startYear, startMonth - 1, startDay);
+  const e = new Date(endYear, endMonth - 1, endDay);
+
+  if (today < s) return "대기중";
+  if (today > e) return "종료";
+  return "게시중";
+}
+
+
+// ==============================
+// 렌더링
+// ==============================
+
+function renderPress() {
+  const tbody = document.getElementById("pressTable");
+
+  if (!tbody) return;
+
+  tbody.innerHTML = pressData
+    .sort((a, b) => b.count - a.count)
+    .map(item => `
+      <tr>
+        <td>${item.name}</td>
+        <td>${formatNumber(item.count)}</td>
+      </tr>
+    `).join("");
+}
+
+function renderScope() {
+  const tbody = document.getElementById("scopeTable");
+
+  if (!tbody) return;
+
+  tbody.innerHTML = scopeData
+    .sort((a, b) => b.count - a.count)
+    .map(item => `
+      <tr>
+        <td title="${item.title}">${item.title}</td>
+        <td>${formatNumber(item.count)}</td>
+      </tr>
+    `).join("");
+}
+
+function renderSentimentRatio(sentiment) {
+  const donut = document.querySelector(".donut");
+
+  if (!donut) return;
+
+  const positive =
+  Number(sentiment.positive || sentiment.positive_count || 0);
+
+  const neutral =
+    Number(sentiment.neutral || sentiment.neutral_count || 0);
+
+  const negative =
+    Number(sentiment.negative || sentiment.negative_count || 0);
+
+  const total = positive + neutral + negative;
+
+  if (total === 0) {
+    donut.style.background = "#1e293b";
+
+    document.getElementById("positiveLegend").textContent = "긍정 0% (0건)";
+    document.getElementById("neutralLegend").textContent = "중립 0% (0건)";
+    document.getElementById("negativeLegend").textContent = "부정 0% (0건)";
+
+    return;
+  }
+
+  const positivePercent =
+  Math.round((positive / total) * 100);
+
+  const neutralPercent =
+    Math.round((neutral / total) * 100);
+
+  const negativePercent =
+    Math.round((negative / total) * 100);
+
+  console.log("감성 비율", {
+    positive,
+    neutral,
+    negative,
+    total,
+    positivePercent,
+    neutralPercent,
+    negativePercent
+  });
+
+  const positiveEnd = positivePercent;
+  const neutralEnd = positivePercent + neutralPercent;
+
+  donut.style.background = `
+    conic-gradient(
+      #45ded2 0 ${positiveEnd}%,
+      #f7c74d ${positiveEnd}% ${neutralEnd}%,
+      #ff7070 ${neutralEnd}% 100%
+    )
+  `;
+
+  document.getElementById("positiveLegend").textContent =
+    `긍정 ${positivePercent}% (${positive.toLocaleString("ko-KR")}건)`;
+
+  document.getElementById("neutralLegend").textContent =
+    `중립 ${neutralPercent}% (${neutral.toLocaleString("ko-KR")}건)`;
+
+  document.getElementById("negativeLegend").textContent =
+    `부정 ${negativePercent}% (${negative.toLocaleString("ko-KR")}건)`;
+}
+
+async function loadScopeStats() {
+  try {
+    const { data } = await axios.get("/api/admin/scope-stats");
+
+    if (!data.success) {
+      showToast("스코프 데이터를 불러오지 못했습니다.");
+      return;
+    }
+
+    scopeData.length = 0;
+
+    data.scopes.forEach(item => {
+      scopeData.push({
+        title: item.title,
+        count: Number(item.count || 0)
+      });
+    });
+
+    renderScope();
+
+  } catch (err) {
+    console.error("스코프 통계 조회 실패:", err);
+    showToast("스코프 통계 조회 실패");
+  }
+}
+
+function renderAnalysis(data = analysisData) {
+  const tbody = document.getElementById("analysisTable");
+
+  if (!tbody) return;
+
+  tbody.innerHTML = data.map(item => {
+    const statusClass = item.status === "성공" ? "success" : "error";
+
+    return `
+      <tr>
+        <td>${item.id}</td>
+        <td title="${item.title}">${item.title}</td>
+        <td>${item.first}</td>
+        <td>${item.second}</td>
+        <td><span class="status ${statusClass}">${item.status}</span></td>
+        <td>${item.code}</td>
+        <td title="${item.message}">${item.message}</td>
+        <td>${item.time}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadBanners() {
+  try {
+    const { data } = await axios.get("/api/admin/banners");
+
+    bannerData = data.banners || [];
+
+    renderBanner();
+  } catch (err) {
+    console.error("배너 목록 조회 실패:", err);
+    showToast("배너 목록을 불러오지 못했습니다.");
+  }
+}
+
+function renderBanner() {
+  const tbody = document.getElementById("bannerTable");
+
+  if (!tbody) return;
+
+  if (!bannerData.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align:center;color:#94a3b8;">
+          등록된 배너가 없습니다.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = bannerData.map(item => {
+    const status = getBannerStatus(item.start_at, item.end_at);
+
+    const statusClass =
+      status === "게시중" ? "live" :
+      status === "대기중" ? "wait" : "error";
+
+    const imageText = item.banner_type === "notice"
+      ? "NOTICE"
+      : item.image_url
+        ? item.image_url.split("/").pop()
+        : "IMG";
+
+    return `
+      <tr>
+        <td>
+          <div class="preview" title="${imageText}">
+            ${imageText}
+          </div>
+        </td>
+
+        <td>
+          <div class="banner-info">
+            <strong class="banner-title-text" title="${item.title}">
+              ${item.title}
+            </strong>
+
+            <span class="banner-url-text" title="${item.banner_type === "notice" ? "공지사항 상세내용" : item.landing_url}">
+              ${item.banner_type === "notice" ? "공지사항 상세내용" : item.landing_url}
+            </span>
+          </div>
+        </td>
+
+        <td>${item.start_at} ~ ${item.end_at}</td>
+
+        <td>
+          <span class="status ${statusClass}">${status}</span>
+        </td>
+
+        <td>
+          <button class="btn-small" onclick="editBanner(${item.banner_id})">수정</button>
+          <button class="btn-small btn-delete" onclick="deleteBanner(${item.banner_id})">삭제</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+
+// ==============================
+// 조회 / 실행
+// ==============================
+
+async function searchSummary() {
+  const startInput = document.getElementById("summaryStart");
+  const endInput = document.getElementById("summaryEnd");
+
+  let start = startInput.value;
+  let end = endInput.value;
+
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, "0");
+  const dd = String(today.getDate()).padStart(2, "0");
+
+  const todayText = `${yyyy}-${mm}-${dd}`;
+
+  // 둘 다 비어있으면 기본값
+  if (!start && !end) {
+    start = "2026-05-01";
+    end = todayText;
+
+    startInput.value = start;
+    endInput.value = end;
+  }
+
+  // 시작일만 없으면 종료일로 맞춤
+  if (!start && end) {
+    start = end;
+    startInput.value = start;
+  }
+
+  // 종료일만 없으면 시작일로 맞춤
+  if (start && !end) {
+    end = start;
+    endInput.value = end;
+  }
+
+  try {
+    // 1. 서버로 GET 요청 전송 (쿼리 스트링으로 날짜 전달)
+    const { data } = await axios.get("/search-summary", {
+      params: {
+        start_date: start,
+        end_date: end
+      }
+    });
+
+    if (data.success) {
+      const collectedCount = document.getElementById("collectedCount");
+      const removedCount = document.getElementById("removedCount");
+
+      // 2. 서버에서 받은 실제 데이터를 UI에 반영
+      if (collectedCount) {
+        collectedCount.textContent = data.summary.collected.toLocaleString(); // 천단위 콤마
+      }
+
+      if (removedCount) {
+        removedCount.textContent = data.summary.removed.toLocaleString();
+      }
+
+      // =========================
+      // 언론사별 기사 수
+      // backend 예시:
+      // press_stats: [{name:"연합뉴스", count:123}]
+      // =========================
+      if (Array.isArray(data.summary.press_stats)) {
+        pressData.length = 0;
+
+        data.summary.press_stats.forEach(item => {
+          pressData.push({
+            name: item.name,
+            count: Number(item.count || 0)
+          });
+        });
+
+        renderPress();
+      }
+      if (data.summary.sentiment_ratio) {
+        renderSentimentRatio(data.summary.sentiment_ratio);
+      }
+
+      showToast("데이터 조회가 완료되었습니다.");
+    } else {
+      showToast("통계 데이터를 불러오지 못했습니다.");
+    }
+
+  } catch (error) {
+    console.error("Summary 조회 실패:", error);
+    showToast("서버 통신 중 오류가 발생했습니다.");
+  }
+}
+
+function searchAnalysis() {
+  loadAnalysisLogs();
+}
+
+async function loadAnalysisLogs() {
+  const type = document.getElementById("analysisType").value;
+  const start = document.getElementById("analysisStart").value;
+  const end = document.getElementById("analysisEnd").value;
+
+  if ((start && !end) || (!start && end)) {
+    showToast("시작일과 종료일을 모두 선택해주세요.");
+    return;
+  }
+
+  if (start && end && start > end) {
+    showToast("시작일은 종료일보다 늦을 수 없습니다.");
+    return;
+  }
+
+  try {
+    const { data } = await axios.get("/api/admin/analysis-logs", {
+      params: {
+        type: type,
+        start_date: start,
+        end_date: end
+      }
+    });
+
+    if (!data.success) {
+      showToast("분석 정보를 불러오지 못했습니다.");
+      return;
+    }
+
+    console.log("[분석 로그 응답]", data.logs);
+
+    analysisData = (data.logs || []).map(item => ({
+      id: item.id || item.article_id || "-",
+      title: item.title || item.article_title || "-",
+
+      first:
+        item.first ||
+        item.first_analysis ||
+        item.analysis_1 ||
+        item.primary_analysis ||
+        item.step1_result ||
+        "-",
+
+      second:
+        item.second ||
+        item.second_analysis ||
+        item.analysis_2 ||
+        item.secondary_analysis ||
+        item.step2_result ||
+        "-",
+
+      status: item.status || "-",
+      code: item.code || item.code_id || "-",
+      message: item.message || "-",
+      time: item.time || item.created_at || "-"
+    }));
+
+    renderAnalysis(analysisData);
+
+    showToast("분석 정보 조회 완료");
+
+  } catch (err) {
+    console.error("분석 정보 조회 실패:", err);
+    showToast("분석 정보 조회 실패");
+  }
+}
+
+async function runManualCollect() {
+  const ok = confirm(
+    "오늘 00시부터 현재 시각까지의 최신 기사 수집 및 AI 분석을 즉시 실행하시겠습니까?"
+  );
+
+  if (!ok) return;
+
+  const btn = document.getElementById("manualCollectBtn");
+  
+  try {
+    btn.disabled = true;
+    btn.textContent = "수집 실행 중...";
+
+    const { data } = await axios.post(
+      "/api/admin/manual-crawl"
+    );
+
+    if (data.status === "success") {
+      showToast("수집이 시작되었습니다.");
+    } else {
+      showToast(data.message || "수동 수집 실행 실패");
+    }
+
+  } catch (err) {
+    console.error("수동 수집 실패:", err);
+    showToast("수동 수집 실행 중 오류가 발생했습니다.");
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "수동 수집 실행";
+  }
+}
+
+function deleteAnalysis(id) {
+  const ok = confirm("해당 분석 에러 데이터를 삭제하시겠습니까?");
+
+  if (!ok) return;
+
+  analysisData = analysisData.filter(item => item.id !== id);
+  renderAnalysis();
+  showToast("임시 삭제 처리되었습니다.");
+}
+
+function retryAnalysis(id) {
+  const target = analysisData.find(item => item.id === id);
+
+  if (!target) return;
+
+  target.status = "성공";
+  target.code = "-";
+  target.message = "-";
+
+  renderAnalysis();
+  showToast("임시 재실행 완료 처리되었습니다.");
+}
+
+
+// ==============================
+// 배너 모달
+// ==============================
+
+function openModal() {
+  editBannerId = null;
+
+  const modalTitle = document.getElementById("modalTitle");
+  const submitBtn = document.querySelector(".submit-btn");
+  const modal = document.getElementById("bannerModal");
+
+  if (modalTitle) modalTitle.textContent = "새 배너 등록";
+  if (submitBtn) submitBtn.textContent = "등록하기";
+
+    const bannerTitle = document.getElementById("bannerTitle");
+    const bannerUrl = document.getElementById("bannerUrl");
+    const bannerStart = document.getElementById("bannerStart");
+    const bannerEnd = document.getElementById("bannerEnd");
+    const bannerImage = document.getElementById("bannerImage");
+    const bannerType = document.getElementById("bannerType");
+    const noticeContent = document.getElementById("noticeContent");
+    const bannerPinned = document.getElementById("bannerPinned");
+
+    if (bannerTitle) bannerTitle.value = "";
+    if (bannerUrl) bannerUrl.value = "";
+    if (bannerStart) bannerStart.value = "";
+    if (bannerEnd) bannerEnd.value = "";
+    if (bannerImage) bannerImage.value = "";
+    if (bannerType) bannerType.value = "notice";
+    if (noticeContent) noticeContent.value = "";
+    if (bannerPinned) bannerPinned.checked = false;
+
+    updateBannerImageFileUI();
+    updateBannerImageRequiredUI();
+
+  if (modal) modal.classList.add("show");
+}
+
+function closeModal() {
+  const modal = document.getElementById("bannerModal");
+
+  if (modal) {
+    modal.classList.remove("show");
+  }
+}
+
+async function saveBanner() {
+  const title = document.getElementById("bannerTitle").value.trim();
+  const url = document.getElementById("bannerUrl").value.trim();
+  const content = document.getElementById("noticeContent").value.trim();
+  const start = document.getElementById("bannerStart").value;
+  const end = document.getElementById("bannerEnd").value;
+  const imageInput = document.getElementById("bannerImage");
+  const bannerType = document.getElementById("bannerType").value;
+  const isPinned = document.getElementById("bannerPinned")?.checked || false;
+
+  if (!title) {
+    showToast("배너 제목을 입력해주세요.");
+    return;
+  }
+
+  if (bannerType === "image" && !url) {
+    showToast("광고 배너 연결 URL을 입력해주세요.");
+    return;
+  }
+
+  if (bannerType === "notice" && !content) {
+    showToast("공지사항 상세내용을 입력해주세요.");
+    return;
+  }
+
+  if (!validateDateRange(start, end)) return;
+
+  const currentBanner = bannerData.find(item => item.banner_id === editBannerId);
+
+  if (bannerType === "image" && !editBannerId && imageInput.files.length === 0) {
+    showToast("광고 이미지 배너는 이미지를 선택해주세요.");
+    return;
+  }
+
+  let imageUrl = currentBanner ? currentBanner.image_url : "";
+
+  try {
+    if (bannerType === "image" && imageInput.files.length > 0) {
+      const formData = new FormData();
+      formData.append("file", imageInput.files[0]);
+
+      const uploadRes = await axios.post(
+        "/api/admin/banners/upload-image",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        }
+      );
+
+      if (!uploadRes.data.success) {
+        showToast(uploadRes.data.message || "이미지 업로드에 실패했습니다.");
+        return;
+      }
+
+      imageUrl = uploadRes.data.image_url;
+    }
+
+    const payload = {
+      banner_type: bannerType,
+      title: title,
+      landing_url: bannerType === "image" ? url : null,
+      image_url: bannerType === "image" ? (imageUrl || null) : null,
+      content: bannerType === "notice" ? content : null,
+      is_pinned: bannerType === "notice" ? isPinned : false,
+      start_at: start,
+      end_at: end,
+      is_active: true
+    };
+
+    if (editBannerId) {
+      await axios.put(`/api/admin/banners/${editBannerId}`, payload);
+      showToast("배너가 수정되었습니다.");
+    } else {
+      await axios.post("/api/admin/banners", payload);
+      showToast("배너가 등록되었습니다.");
+    }
+
+    closeModal();
+    await loadBanners();
+
+  } catch (err) {
+    console.error("배너 저장 실패:", err);
+    showToast("배너 저장 중 오류가 발생했습니다.");
+  }
+}
+
+function editBanner(id) {
+  const target = bannerData.find(item => item.banner_id === id);
+
+  if (!target) return;
+
+  editBannerId = id;
+
+  const modalTitle = document.getElementById("modalTitle");
+  const submitBtn = document.querySelector(".submit-btn");
+
+  if (modalTitle) modalTitle.textContent = "배너 수정";
+  if (submitBtn) submitBtn.textContent = "수정하기";
+
+  document.getElementById("bannerType").value = target.banner_type || "notice";
+  updateBannerImageRequiredUI();
+
+  document.getElementById("bannerTitle").value = target.title || "";
+  document.getElementById("bannerUrl").value = target.landing_url || "";
+  document.getElementById("noticeContent").value = target.content || "";
+  document.getElementById("bannerStart").value = target.start_at || "";
+  document.getElementById("bannerPinned").checked = Boolean(target.is_pinned);
+  document.getElementById("bannerEnd").value = target.end_at || "";
+  document.getElementById("bannerImage").value = "";
+
+  updateBannerImageFileUI(target.image_url || "");
+
+  document.getElementById("bannerModal").classList.add("show");
+}
+
+async function deleteBanner(id) {
+  const ok = confirm("해당 배너를 삭제하시겠습니까?");
+
+  if (!ok) return;
+
+  try {
+    await axios.delete(`/api/admin/banners/${id}`);
+
+    showToast("배너가 삭제되었습니다.");
+
+    await loadBanners();
+
+  } catch (err) {
+    console.error("배너 삭제 실패:", err);
+    showToast("배너 삭제 중 오류가 발생했습니다.");
+  }
+}
+
+
+// ==============================
+// 로그아웃
+// ==============================
+
+async function adminDashboardLogout() {
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("user_name");
+  localStorage.removeItem("user_role");
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  localStorage.removeItem("userName");
+
+  sessionStorage.removeItem("access_token");
+  sessionStorage.removeItem("user_name");
+  sessionStorage.removeItem("user_role");
+  sessionStorage.removeItem("token");
+  sessionStorage.removeItem("role");
+  sessionStorage.removeItem("userName");
+
+    try {
+    await axios.post("/logout");
+  } catch (e) {
+    console.error("로그아웃 실패:", e);
+  }
+
+  location.href = "/view/main.html";
+}
+
+
+// ==============================
+// 전역 등록
+// ==============================
+
+window.searchSummary = searchSummary;
+window.searchAnalysis = searchAnalysis;
+window.loadAnalysisLogs = loadAnalysisLogs;
+window.runManualCollect = runManualCollect;
+window.deleteAnalysis = deleteAnalysis;
+window.retryAnalysis = retryAnalysis;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.saveBanner = saveBanner;
+window.editBanner = editBanner;
+window.deleteBanner = deleteBanner;
+window.adminDashboardLogout = adminDashboardLogout;
+
+
+// ==============================
+// 최초 실행
+// ==============================
+
+document.addEventListener("DOMContentLoaded", function () {
+  renderPress();
+
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, "0");
+  const dd = String(today.getDate()).padStart(2, "0");
+
+  const todayText = `${yyyy}-${mm}-${dd}`;
+
+  document.getElementById("summaryStart").value = "2026-05-01";
+  document.getElementById("summaryEnd").value = todayText;
+
+  searchSummary();
+
+  loadScopeStats();
+  loadAnalysisLogs();
+  loadBanners();
+
+  const bannerTypeSelect = document.getElementById("bannerType");
+
+  if (bannerTypeSelect) {
+    bannerTypeSelect.addEventListener("change", updateBannerImageRequiredUI);
+  }
+
+  const bannerImageInput = document.getElementById("bannerImage");
+
+  if (bannerImageInput) {
+    bannerImageInput.addEventListener("change", function () {
+      const currentBanner = bannerData.find(
+        item => item.banner_id === editBannerId
+    );
+
+      updateBannerImageFileUI(currentBanner?.image_url || "");
+    });
+  }
+
+  const modal = document.getElementById("bannerModal");
+
+  if (modal) {
+    modal.addEventListener("click", function (e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+  }
+});
+</script>
+<script>
+/* =========================================================
+   모바일 date input placeholder 보정
+   - 비어 있을 때: "연도-월-일" 문구 표시
+   - 터치/포커스 시: date picker 정상 실행
+   - 값 선택 후: 선택한 날짜 그대로 표시
+========================================================= */
+(function initMobileDatePlaceholder() {
+  const isMobile = window.matchMedia("(max-width: 640px)").matches;
+
+  if (!isMobile) return;
+
+  const dateInputIds = [
+    /* admin_dashboard.html */
+    "summaryStart",
+    "summaryEnd",
+    "analysisStart",
+    "analysisEnd",
+
+    /* admin_users.html */
+    "reactionStart",
+    "reactionEnd",
+    "logDate",
+
+    /* sentiment_dashboard_dark.html */
+    "conf-date-from",
+    "conf-date-to",
+    "corr-date-from",
+    "corr-date-to"
+  ];
+
+  dateInputIds.forEach(function (id) {
+    const input = document.getElementById(id);
+
+    if (!input) return;
+
+    input.dataset.realType = "date";
+    input.dataset.placeholder = "연도-월-일";
+
+    function showPlaceholderIfEmpty() {
+      if (!input.value) {
+        input.type = "text";
+        input.placeholder = "연도-월-일";
+        input.classList.add("date-placeholder-mode");
+      }
+    }
+
+    function activateDatePicker() {
+      input.type = "date";
+      input.placeholder = "";
+      input.classList.remove("date-placeholder-mode");
+
+      setTimeout(function () {
+        if (typeof input.showPicker === "function") {
+          try {
+            input.showPicker();
+          } catch (e) {}
+        }
+      }, 0);
+    }
+
+    showPlaceholderIfEmpty();
+
+    input.addEventListener("focus", activateDatePicker);
+    input.addEventListener("click", activateDatePicker);
+
+    input.addEventListener("blur", function () {
+      showPlaceholderIfEmpty();
+    });
+
+    input.addEventListener("change", function () {
+      if (input.value) {
+        input.type = "date";
+        input.classList.remove("date-placeholder-mode");
+      } else {
+        showPlaceholderIfEmpty();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
